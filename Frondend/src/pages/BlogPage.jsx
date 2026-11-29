@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from '../context/LanguageContext.jsx';
 import { Link, useParams } from "react-router-dom";
 import { Newspaper, ArrowUpRight, ArrowLeft, Search, Play, Clock3 } from "lucide-react";
 import "./blog.css";
@@ -8,6 +9,7 @@ import PublicPageLayout, {
 import { EmptyPublications } from "../components/PublicationCard.jsx";
 
 export default function BlogPage() {
+  const { t } = useLanguage();
   const { data, error } = usePublicSite();
   const { id } = useParams();
   const items = data?.portal?.blog || [];
@@ -46,7 +48,7 @@ export default function BlogPage() {
           ) : (
             <>
               {items.length > 0 && !query && !category && <NewsCard item={items[0]} featured />}
-              <div className="news-toolbar"><div><span className="eyebrow">LE JOURNAL DU CENTRE</span><h2>Toutes nos actualités<span> ({filtered.length})</span></h2></div><label className="news-search"><Search size={17} /><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Rechercher une actualité" aria-label="Rechercher une actualité" /></label></div>
+              <div className="news-toolbar"><div><span className="eyebrow">LE JOURNAL DU CENTRE</span><h2>Toutes nos actualités<span> ({filtered.length})</span></h2></div><label className="news-search"><Search size={17} /><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder={t("Rechercher une actualité")} aria-label={t("Rechercher une actualité")} /></label></div>
               {categories.length > 1 && <div className="news-filters" role="group" aria-label="Catégories des actualités"><button type="button" aria-pressed={!category} onClick={()=>setCategory('')}>Tout le journal</button>{categories.map(value=><button type="button" key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}</div>}
               <div className="news-grid">{filtered.map(item=><NewsCard item={item} key={item._id} />)}</div>
               {!filtered.length && <EmptyPublications label={items.length ? "Aucune actualité ne correspond à votre recherche." : "Les actualités du centre seront publiées ici."} />}
@@ -59,9 +61,10 @@ export default function BlogPage() {
 }
 
 function ArticleMeta({ item }) {
+  const { language, t } = useLanguage();
   const date = item.createdAt && new Date(item.createdAt);
   const minutes = Math.max(1, Math.ceil(`${item.description || ''} ${item.body || ''}`.split(/\s+/).length / 200));
-  return <span className="news-meta">{date && !Number.isNaN(date.getTime()) && <time dateTime={date.toISOString()}>{new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Djibouti'}).format(date)}</time>}<span><Clock3 size={13} />{item.videoUrl ? 'Vidéo' : `${minutes} min de lecture`}</span></span>;
+  return <span className="news-meta">{date && !Number.isNaN(date.getTime()) && <time dateTime={date.toISOString()}>{new Intl.DateTimeFormat(language === 'ar' ? 'ar-DJ' : language === 'en' ? 'en-GB' : 'fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Djibouti'}).format(date)}</time>}<span><Clock3 size={13} />{item.videoUrl ? t('Vidéo') : `${minutes} ${t('min de lecture')}`}</span></span>;
 }
 export function NewsCard({ item, featured = false }) {
   return <article className={featured ? 'news-card news-featured' : 'news-card'}>

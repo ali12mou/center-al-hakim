@@ -1,0 +1,6 @@
+import { footerTextFields } from '../../../../Backend/data/localization.js';
+export default function FooterTranslations({footer, onChange, disabled}) {
+  const update=(locale,key,value)=>onChange({...footer,translations:{...footer.translations,[locale]:{...footer.translations?.[locale],[key]:value}}});
+  const updateLink=(locale,key,index,label)=>onChange({...footer,[key]:footer[key].map((item,i)=>i===index?{...item,translations:{...item.translations,[locale]:{label}}}:item)});
+  return <section className="editor-section"><h3>Traductions du contenu</h3>{['en','ar'].map(locale=><details key={locale}><summary>{locale==='en'?'English':'العربية'}</summary><div className="admin-form-grid" lang={locale} dir={locale==='ar'?'rtl':'ltr'}>{footerTextFields.map(key=><label key={key}><span>{footer[key]}</span><textarea disabled={disabled} rows={2} value={footer.translations?.[locale]?.[key]||''} onChange={event=>update(locale,key,event.target.value)} /></label>)}{['links','domains'].flatMap(key=>(footer[key]||[]).map((item,index)=><label key={`${key}-${index}`}><span>{item.label}</span><input disabled={disabled} value={item.translations?.[locale]?.label||''} onChange={event=>updateLink(locale,key,index,event.target.value)}/></label>))}</div></details>)}</section>;
+}

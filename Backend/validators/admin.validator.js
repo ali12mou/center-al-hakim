@@ -1,3 +1,4 @@
+import { localizedFields, localizedLimits } from "../data/localization.js";
 import { z } from "zod";
 
 export const password = z
@@ -38,7 +39,10 @@ const safeUrl = z
     (value) => !value || /^https?:\/\//i.test(value) || /^\/(?!\/)/.test(value),
     "Utilisez une URL http, https ou un chemin local.",
   );
+const translationVariant = z.object(Object.fromEntries(localizedFields.map(key => [key, (['topics','values','benefits'].includes(key) ? z.array(z.string().trim().max(500)).max(30) : z.string().trim().max(localizedLimits[key] || 2000)).optional()]))).strict();
+const translations = z.object({en: translationVariant.optional(), ar: translationVariant.optional()}).strict().optional();
 const contentFields = {
+  translations,
   title: z.string().trim().min(2).max(200),
   description: z.string().trim().max(2000).default(""),
   body: z.string().max(15000).default(""),
@@ -157,6 +161,7 @@ export const contentSchemas = {
         .max(80)
         .regex(/^[a-z0-9-]+$/),
       title: contentFields.title,
+      translations,
       description: contentFields.description,
       department: z.enum(["langues", "management", "informatique", "finance"]),
       topics: strings,

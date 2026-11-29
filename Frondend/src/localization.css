@@ -1,0 +1,25 @@
+html[dir="rtl"] .admin-sidebar { inset: 0 0 0 auto; }
+html[dir="rtl"] .admin-main { margin-left: 0; margin-right: var(--a-sidebar); }
+html[dir="rtl"] .sidebar-badge { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .admin-sidebar nav a.active::before { left: auto; right: -14px; }
+html[dir="rtl"] .breadcrumb,
+html[dir="rtl"] .news-back,
+html[dir="rtl"] .admin-breadcrumb { direction: rtl; }
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="url"],
+html[dir="rtl"] input[type="password"],
+html[dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
+.admin-topbar .language-switch { flex-shrink: 0; color: var(--a-ink); }
+.admin-topbar .language-switch button { color: inherit; }
+.admin-topbar .language-switch button.selected { background: #193b68; color: white; }
+html[dir="rtl"] .module-switch .module-tab { min-width: 0; }
+html[dir="rtl"] .module-switch .module-tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-section details { border-top: 1px solid #dce3ed; padding-block: 14px; }
+.editor-section summary { cursor: pointer; font-weight: 700; margin-bottom: 16px; }
+@media (max-width: 900px) {
+  html[dir="rtl"] .admin-main { margin: 0; }
+  html[dir="rtl"] .admin-sidebar { transform: translateX(100%); }
+  html[dir="rtl"] .admin-sidebar.sidebar-open { transform: none; }
+  .admin-topbar-actions { flex-wrap: wrap; }
+}

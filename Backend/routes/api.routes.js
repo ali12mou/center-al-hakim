@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { translatePublicData, languages } from '../data/languages.js';
 import rateLimit from "express-rate-limit";
 import { centre, departments } from "../data/catalogue.js";
 import { siteContent } from "../data/siteContent.js";
@@ -17,6 +18,14 @@ import { siteDefaults } from "../data/siteSettings.js";
 
 export function createApiRouter(dependencies) {
   const router = Router();
+  router.use((req, res, next) => {
+    if (req.method === 'GET' && ['/courses', '/centre', '/content', '/pages'].includes(req.path) && languages.includes(req.query.lang)) {
+      const json = res.json.bind(res);
+      res.set('Content-Language', req.query.lang);
+      res.json = data => json(translatePublicData(data, req.query.lang));
+    }
+    next();
+  });
   mountPublicCard(router);
   const courses = createCoursesController(dependencies);
   const createRequest = createRequestController(dependencies);

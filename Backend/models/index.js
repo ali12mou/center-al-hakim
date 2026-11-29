@@ -1,3 +1,4 @@
+import { translationsField } from "./translations.js";
 import mongoose from "mongoose";
 
 const request = new mongoose.Schema(
@@ -28,6 +29,7 @@ request.index({ createdAt: -1, status: 1 });
 
 const course = new mongoose.Schema(
   {
+    translations: translationsField,
     id: { type: String, required: true, unique: true },
     courseType: { type: String, enum: ['formation','competence'], default: 'formation' },
     department: {

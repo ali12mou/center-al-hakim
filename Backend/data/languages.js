@@ -1,3 +1,6 @@
+import { uiTranslations } from './uiTranslations.js';
+import { blogExampleTranslations } from './blogExampleTranslations.js';
+import { localizedFields } from './localization.js';
 // Les traductions publiques restent dans le Backend, comme les autres contenus.
 const entries = [
   ['Accueil', 'Home', 'الرئيسية'], ['Nos formations', 'Our courses', 'دوراتنا'], ['Le centre', 'The centre', 'المركز'], ['Entreprises', 'Businesses', 'الشركات'], ['Contact', 'Contact', 'اتصل بنا'],
@@ -53,13 +56,26 @@ const entries = [
 ];
 
 export const languages = ['fr', 'en', 'ar'];
+const dictionary = new Map([...entries, ...uiTranslations, ...blogExampleTranslations].map(entry => [entry[0], entry]));
+const uppercaseDictionary = new Map([...dictionary].map(([key, value]) => [key.toUpperCase(), value]));
 export function translateText(value, language = 'fr') {
-  if (language === 'fr' || typeof value !== 'string') return value;
-  const item = entries.find(entry => entry[0] === value);
-  return item ? item[language === 'ar' ? 2 : 1] : value;
+  if (!['en', 'ar'].includes(language) || typeof value !== 'string') return value;
+  const item = dictionary.get(value.trim());
+  const uppercase = !item && uppercaseDictionary.get(value.trim());
+  const translated = item?.[language === 'ar' ? 2 : 1] || uppercase?.[language === 'ar' ? 2 : 1]?.toLocaleUpperCase(language);
+  if (!translated && value.includes(' · ')) return value.split(' · ').map(part => translateText(part, language)).join(' · ');
+  return translated ? value.replace(value.trim(), translated) : value;
 }
 export function translatePublicData(data, language) {
   if (Array.isArray(data)) return data.map(item => translatePublicData(item, language));
-  if (data && typeof data === 'object') return Object.fromEntries(Object.entries(data).map(([key, value]) => [key, ['id', '_id', 'icon', 'department', 'category', 'image', 'tag', 'href', 'website', 'relationship', 'skill', 'createdAt', 'updatedAt'].includes(key) ? value : translatePublicData(value, language)]));
+  if (data && typeof data === 'object') {
+    const variant = ['en', 'ar'].includes(language) ? data.translations?.[language] : null;
+    const protectedKeys = ['id', '_id', 'name', 'author', 'username', 'email', 'phone', 'phoneLink', 'reference', 'number', 'status', 'icon', 'department', 'image', 'href', 'url', 'website', 'relationship', 'skill', 'createdAt', 'updatedAt', 'translations'];
+    return Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'translations').map(([key, value]) => {
+      const translated = localizedFields.includes(key) && variant?.[key];
+      if (translated && (!Array.isArray(translated) || translated.length)) return [key, translated];
+      return [key, protectedKeys.includes(key) || /(?:Id|Url|Link)$/.test(key) ? value : translatePublicData(value, language)];
+    }));
+  }
   return translateText(data, language);
 }

@@ -3,8 +3,8 @@ const baseUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 import { translatePublicData } from '../../../Backend/data/languages.js';
 import { trackLoading } from "./loading.js";
 
-async function get(path) {
-  const response = await fetch(`${baseUrl}/api${path}`, {
+async function get(path, language) {
+  const response = await fetch(`${baseUrl}/api${path}${language ? `?lang=${encodeURIComponent(language)}` : ''}`, {
     signal: AbortSignal.timeout(5000),
   });
   if (
@@ -21,11 +21,11 @@ export const getSiteData = (language = "fr") =>
 async function loadSiteData(language) {
   try {
     const [catalogue, centreData, content, health, portal] = await Promise.all([
-      get("/courses"),
-      get("/centre"),
-      get("/content"),
+      get("/courses", language),
+      get("/centre", language),
+      get("/content", language),
       get("/health"),
-      get("/pages"),
+      get("/pages", language),
     ]);
     return translatePublicData({
       ...catalogue,

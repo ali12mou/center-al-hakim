@@ -10,12 +10,14 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 export function usePublicSite() {
   const { language } = useLanguage();
   const [data, setData] = useState(null);
+  const [dataLanguage, setDataLanguage] = useState(language);
   const [error, setError] = useState("");
   useEffect(() => {
     let live = true;
+    setError('');
     getSiteData(language)
       .then((value) => {
-        if (live) setData(value);
+        if (live) { setData(value); setDataLanguage(language); }
       })
       .catch((failure) => {
         if (live) setError(failure.message);
@@ -24,7 +26,7 @@ export function usePublicSite() {
       live = false;
     };
   }, [language]);
-  return { data, error };
+  return { data: dataLanguage === language ? data : null, error };
 }
 // Image de fond du premier bloc, choisie selon le sujet de chaque page.
 const pageImages = {

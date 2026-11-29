@@ -1,0 +1,4 @@
+// Only editorial fields can be localized. Never translate account data or API keys.
+export const footerTextFields = ['ctaTitle','ctaDescription','primaryLabel','secondaryLabel','introduction','description','motto','discoverTitle','domainsTitle','contactTitle','whatsappLabel','mapLabel','legalLabel','privacyLabel','termsLabel','backToTopLabel','copyright'];
+export const localizedFields = ['title', 'description', 'body', 'category', 'eyebrow', 'accent', 'buttonLabel', 'audience', 'prerequisites', 'level', 'duration', 'format', 'tag', 'phase', 'topics', 'values', 'benefits', 'label', ...footerTextFields];
+export const localizedLimits = { title: 200, description: 2000, body: 15000, category: 80, eyebrow: 120, accent: 200, buttonLabel: 60, audience: 300, prerequisites: 500, level: 200, duration: 200, format: 200, tag: 80, phase: 100 };

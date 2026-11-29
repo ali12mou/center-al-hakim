@@ -32,7 +32,7 @@ class PortalApi {
   VoidCallback? onExpired;
   static const base = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:4100',
+    defaultValue: 'https://alhakimcenter.com',
   );
   PortalApi(this.role, {Dio? client, FlutterSecureStorage? secureStorage})
     : dio =
@@ -88,6 +88,11 @@ class PortalApi {
           response.data is Map &&
           response.data['csrfToken'] != null) {
         csrf = response.data['csrfToken'] as String;
+      }
+      if (!bytes && response.data is! Map) {
+        throw const ApiFailure(
+          'Le serveur n’a pas renvoyé les données attendues. Réessayez ou contactez le centre.',
+        );
       }
       return bytes
           ? Uint8List.fromList(List<int>.from(response.data as List))

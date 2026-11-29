@@ -1,40 +1,41 @@
+import { currentLocale } from "../../services/locale.js";
 // Montants, dates métier et libellés partagés par les modules RH et finances.
-const number = new Intl.NumberFormat("fr-FR");
+
 export const money = (value, currency = "FDJ") =>
-  `${number.format(Math.round(value || 0))} ${currency}`;
+  `${new Intl.NumberFormat(currentLocale()).format(Math.round(value || 0))} ${currency}`;
 // Pour les axes : 1 200 → « 1,2 k », 1 500 000 → « 1,5 M ».
 export const compact = (value) =>
-  new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+  new Intl.NumberFormat(currentLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(value);
 
-const dayFormat = new Intl.DateTimeFormat("fr-FR", {
+const dayFormat = () => new Intl.DateTimeFormat(currentLocale(), {
   day: "2-digit",
   month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
-const longDay = new Intl.DateTimeFormat("fr-FR", {
+const longDay = () => new Intl.DateTimeFormat(currentLocale(), {
   weekday: "long",
   day: "numeric",
   month: "long",
   timeZone: "UTC",
 });
-const monthFormat = new Intl.DateTimeFormat("fr-FR", {
+const monthFormat = () => new Intl.DateTimeFormat(currentLocale(), {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
-const shortMonth = new Intl.DateTimeFormat("fr-FR", { month: "short", timeZone: "UTC" });
+const shortMonth = () => new Intl.DateTimeFormat(currentLocale(), { month: "short", timeZone: "UTC" });
 export const dayLabel = (value) =>
-  value ? dayFormat.format(new Date(`${value.slice(0, 10)}T00:00:00Z`)) : "—";
+  value ? dayFormat().format(new Date(`${value.slice(0, 10)}T00:00:00Z`)) : "—";
 export const longDayLabel = (value) =>
-  value ? longDay.format(new Date(`${value}T00:00:00Z`)) : "—";
+  value ? longDay().format(new Date(`${value}T00:00:00Z`)) : "—";
 export const monthLabel = (value) => {
   if (!value) return "—";
-  const label = monthFormat.format(new Date(`${value}-01T00:00:00Z`));
+  const label = monthFormat().format(new Date(`${value}-01T00:00:00Z`));
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 export const shortMonthLabel = (value) =>
-  shortMonth.format(new Date(`${value}-01T00:00:00Z`)).replace(".", "");
+  shortMonth().format(new Date(`${value}-01T00:00:00Z`)).replace(".", "");
 
 const djibouti = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Africa/Djibouti",

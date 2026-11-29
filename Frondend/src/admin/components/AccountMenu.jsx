@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { Link } from "react-router-dom";
 import { ChevronDown, Globe, LogOut, ShieldCheck } from "lucide-react";
 import { initials } from "../config/sections.js";
 
 export default function AccountMenu({ user, onLogout }) {
+  const {t}=useLanguage();
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function AccountMenu({ user, onLogout }) {
         <span className="admin-avatar">{initials(user.name)}</span>
         <span className="account-name">
           <strong>{user.name}</strong>
-          <small>{user.role === "admin" ? "Administrateur général" : user.jobTitle || "Utilisateur"}</small>
+          <small>{user.role === "admin" ? t("Administrateur général") : user.jobTitle || t("Utilisateur")}</small>
         </span>
         <ChevronDown size={16} />
       </button>

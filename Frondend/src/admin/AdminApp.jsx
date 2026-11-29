@@ -1,3 +1,4 @@
+import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ChevronRight, ExternalLink, Menu, ShieldCheck, X } from "lucide-react";
@@ -116,6 +117,7 @@ function AdminShell({ auth, badges, collapsed, onToggle, onLogout, onSessionRene
             </span>
           </div>
           <div className="admin-topbar-actions">
+            <LanguageSwitcher />
             <ThemeToggle />
             <span
               className="admin-session-pill"

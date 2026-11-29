@@ -1,3 +1,4 @@
+import { localizedFields } from "../../../../Backend/data/localization.js";
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Save } from "lucide-react";
 import Dialog from "../../components/Dialog.jsx";
@@ -56,6 +57,8 @@ export default function ResourceEditor({
       ]),
     ),
   );
+  const [translations, setTranslations] = useState(record?.translations || {en: {}, ar: {}});
+  const translatable = !config.person && config.fields.filter(field => localizedFields.includes(field.key));
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -96,6 +99,7 @@ export default function ResourceEditor({
     setBusy(true);
     setError("");
     const body = { ...values };
+    if (translatable.length) body.translations = translations;
     for (const field of config.fields)
       if (field.type === "lines" && typeof body[field.key] === "string")
         body[field.key] = body[field.key]
@@ -294,6 +298,7 @@ export default function ResourceEditor({
             {error}
           </p>
         )}
+        {translatable.length > 0 && <section className="editor-section"><header><h3>Traductions du contenu</h3><p>Le formulaire principal conserve le français. Renseignez les versions anglaise et arabe ci-dessous. Un champ vide utilise le texte français.</p></header>{['en','ar'].map(locale => <details key={locale}><summary>{locale === 'en' ? 'English' : 'العربية'}</summary><div className="admin-form-grid" lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>{translatable.map(field => <label key={field.key}><span>{field.label}</span><textarea rows={field.key === 'body' ? 6 : 2} value={Array.isArray(translations[locale]?.[field.key]) ? translations[locale][field.key].join('\n') : translations[locale]?.[field.key] || ''} onChange={event => { const value = field.type === 'lines' ? event.target.value.split('\n') : event.target.value; setTranslations(current => ({...current,[locale]:{...current[locale],[field.key]:value}})); }} /></label>)}</div></details>)}</section>}
         <div className="admin-editor-actions">
           {"published" in values && (
             <span

@@ -1,8 +1,10 @@
+import { translationsField } from "./translations.js";
 import mongoose from "mongoose";
 
 const options = { timestamps: true };
 const text = { type: String, trim: true };
 const publishFields = {
+  translations: translationsField,
   title: { ...text, required: true, maxlength: 200 },
   description: { ...text, maxlength: 2000, default: "" },
   body: { ...text, maxlength: 15000, default: "" },

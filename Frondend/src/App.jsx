@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import './localization.css';
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import LandingSite from "./LandingSite.jsx";
 import FormationsPage from "./pages/FormationsPage.jsx";

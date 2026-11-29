@@ -32,10 +32,17 @@ test("présentations: brouillons privés, publication ordonnée, droits et donn�
     assert.equal((await call('PATCH',`/${item._id}`,{buttonLink:'javascript:alert(1)'})).status,400);
     const videoResponse = await fetch(`${origin}/api/admin/resources/blog`, {
       method:'POST', headers:{'Content-Type':'application/json',Cookie:'ah_admin=presentation-test-token','X-CSRF-Token':'csrf-test'},
-      body:JSON.stringify({title:'Actualité vidéo',published:true,videoUrl:'/uploads/reportage.mp4'}),
+      body:JSON.stringify({title:'Actualité vidéo',published:true,videoUrl:'/uploads/reportage.mp4',translations:{en:{title:'News from the database',body:'English article body'},ar:{title:'خبر من قاعدة البيانات',body:'محتوى المقال'}}}),
     });
     assert.equal(videoResponse.status,201);
     assert.equal((await getPublicPortal()).blog.find(article=>article.title==='Actualité vidéo').videoUrl,'/uploads/reportage.mp4');
+    for (const [language, title] of [['en','News from the database'],['ar','خبر من قاعدة البيانات'],['fr','Actualité vidéo']]) {
+      const response=await fetch(`${origin}/api/pages?lang=${language}`);
+      assert.equal(response.headers.get('content-language'),language);
+      const data=await response.json();
+      assert.equal(data.blog.find(article=>article.videoUrl==='/uploads/reportage.mp4').title,title);
+    }
+    assert.equal((await BlogPost.findOne({videoUrl:'/uploads/reportage.mp4'})).title,'Actualité vidéo');
     user.role='staff'; user.permissions=['centre.presentations:view']; await user.save();
     assert.equal((await call('GET','')).status,200);
     assert.equal((await call('POST','',{title:'Interdit'})).status,403);

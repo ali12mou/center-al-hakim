@@ -1,6 +1,8 @@
+import { translationsField } from "./translations.js";
 import mongoose from "mongoose";
 const text = { type: String, trim: true, default: "" };
 const publicationSchema = new mongoose.Schema({
+  translations: translationsField,
   title: { ...text, required: true, maxlength: 200 },
   description: { ...text, maxlength: 2000 }, body: { ...text, maxlength: 15000 },
   imageUrl: text, buttonLabel: text, buttonLink: text,

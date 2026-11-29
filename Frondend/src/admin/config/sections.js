@@ -1,3 +1,4 @@
+import { currentLocale } from '../../services/locale.js';
 import {
   LayoutDashboard,
   GraduationCap,
@@ -326,7 +327,7 @@ export const statusLabels = {
 };
 export const dateLabel = (value) =>
   value
-    ? new Intl.DateTimeFormat("fr-FR", {
+    ? new Intl.DateTimeFormat(currentLocale(), {
         day: "2-digit",
         month: "short",
         year: "numeric",
@@ -335,7 +336,7 @@ export const dateLabel = (value) =>
     : "—";
 export const dateTimeLabel = (value) =>
   value
-    ? new Intl.DateTimeFormat("fr-FR", {
+    ? new Intl.DateTimeFormat(currentLocale(), {
         day: "2-digit",
         month: "short",
         hour: "2-digit",

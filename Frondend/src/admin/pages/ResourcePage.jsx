@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLanguage } from '../../context/LanguageContext.jsx';
 import { Link } from "react-router-dom";
 import {
   Plus,
@@ -21,6 +22,7 @@ import MessageComposer from "../components/MessageComposer.jsx";
 import { useAdmin } from "../context/AdminContext.jsx";
 
 export default function ResourcePage({ resource }) {
+  const {t}=useLanguage();
   const admin = useAdmin();
   const config = sections[resource];
   const [data, setData] = useState({ items: [], total: 0, pages: 0 });
@@ -359,7 +361,7 @@ export default function ResourcePage({ resource }) {
         )}
         <div className="admin-table-footer">
           <span>
-            {data.total} résultat{data.total > 1 ? "s" : ""} · Page {page} sur{" "}
+            {data.total} {t(data.total > 1 ? 'résultats' : 'résultat')} · {t('Page')} {page} {t('sur')}{" "}
             {Math.max(1, data.pages)}
           </span>
           <div>

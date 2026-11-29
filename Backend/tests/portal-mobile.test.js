@@ -58,10 +58,13 @@ test('Portails mobiles: audiences, groupes, documents privés, cartes révoquée
     assert.equal((await call(`marketing/prospects/${own._id}/status`,'marketing','POST',{status:'enrolled'})).status,403);
     const duplicate=await call('marketing/prospects','marketing','POST',{name:'Test',phone:'77222222',courseId:'anglais'});assert.equal(duplicate.status,409);assert.ok(!(await duplicate.text()).includes('Secret autre équipe'));
     assert.equal((await call(`marketing/prospects/${own._id}/interactions`,'marketing','POST',{note:'Appel effectué à la demande du prospect.'})).status,201);
-    const settingsResponse=await call('admin/site-settings','admin','PATCH',{phone:'+253 77 70 34 36',footer:{...(await(await call('admin/site-settings','admin')).json()).settings.footer,ctaTitle:'Votre avenir commence ici.'}});
+    const settingsResponse=await call('admin/site-settings','admin','PATCH',{phone:'+253 77 70 34 36',footer:{...(await(await call('admin/site-settings','admin')).json()).settings.footer,ctaTitle:'Votre avenir commence ici.',translations:{en:{ctaTitle:'Your future starts here.'},ar:{ctaTitle:'مستقبلك يبدأ هنا.'}}}});
     assert.equal(settingsResponse.status,200,await settingsResponse.clone().text());
     const site=await(await fetch(`${base}/api/centre`)).json();
     assert.equal(site.centre.footer.ctaTitle,'Votre avenir commence ici.');
+    const englishSite=await(await fetch(`${base}/api/centre?lang=en`)).json();
+    assert.equal(englishSite.centre.footer.ctaTitle,'Your future starts here.');
+    assert.equal(englishSite.centre.phone,site.centre.phone);
     const studentCentre=(await(await call('student/home')).json()).centre;
     assert.equal(studentCentre.phone,site.centre.phone);
     assert.equal((await call('admin/site-settings','admin','PATCH',{mapUrl:'javascript:alert(1)'})).status,400);
