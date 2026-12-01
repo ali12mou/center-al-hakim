@@ -17,13 +17,14 @@ import {
   Phone,
   Pin,
   ReceiptText,
-  Smartphone,
   Video,
   Wallet,
 } from "lucide-react";
 import { PAYMENT_METHODS, dayLabel, money as formatMoney } from "../admin/lib/format.js";
 import { PasswordForm, useInstallPrompt, useStudent, useStudentData } from "./shared.jsx";
 import { lessonFileUrl } from "./studentApi.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import { AppDownloadPanel } from "../components/AppDownload.jsx";
 
 const PAY_STATUS = {
   paid: ["Soldé", "ok"],
@@ -83,10 +84,11 @@ function Empty({ icon: Icon, title, text }) {
   );
 }
 function PageTitle({ title, subtitle }) {
+  const { t } = useLanguage();
   return (
     <div className="st-page-title">
       <h1>{title}</h1>
-      {subtitle && <p>{subtitle}</p>}
+      {subtitle && <p>{t(subtitle)}</p>}
     </div>
   );
 }
@@ -112,6 +114,7 @@ export function HomePage() {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
   const overdue = accounts.reduce((sum, account) => sum + account.overdueAmount, 0);
   const stats = progress.data?.stats;
+  const { t } = useLanguage();
   return (
     <>
       <section className="st-hero">
@@ -166,7 +169,7 @@ export function HomePage() {
             <Link to="/etudiant/paiements" className={`st-tile ${overdue ? "st-tile-alert" : ""}`}>
               <Wallet size={20} />
               <strong>{money(balance)}</strong>
-              <span>{overdue ? `dont ${money(overdue)} en retard` : "Reste à payer"}</span>
+              <span>{overdue ? `${t("dont")} ${money(overdue)} ${t("en retard")}` : t("Reste à payer")}</span>
             </Link>
           </div>
           {next && (
@@ -318,7 +321,7 @@ export function CoursesPage() {
                 ))}
               </div>
             ) : (
-              <Empty icon={BookOpen} title="Pas encore de contenu" text={`Les cours de « ${title} » apparaîtront ici dès que le centre les publiera.`} />
+              <Empty icon={BookOpen} title="Pas encore de contenu" text="Les cours de cette formation apparaîtront ici dès que le centre les publiera." />
             )}
           </section>
         ))
@@ -355,16 +358,18 @@ export function ProgressPage() {
         </div>
         <div className="st-tile">
           <strong>{stats.absent}</strong>
-          <span>Absence{stats.absent > 1 ? "s" : ""}</span>
-          <small>{stats.late} retard{stats.late > 1 ? "s" : ""}</small>
+          <span>{stats.absent > 1 ? "Absences" : "Absence"}</span>
+          <small>
+            {stats.late} {stats.late > 1 ? "retards" : "retard"}
+          </small>
         </div>
       </div>
       <div className="st-chips" role="tablist">
         <button role="tab" aria-selected={tab === "grades"} className={tab === "grades" ? "active" : ""} onClick={() => setTab("grades")}>
-          Notes ({grades.length})
+          {"Notes"} ({grades.length})
         </button>
         <button role="tab" aria-selected={tab === "attendance"} className={tab === "attendance" ? "active" : ""} onClick={() => setTab("attendance")}>
-          Présences ({attendance.length})
+          {"Présences"} ({attendance.length})
         </button>
       </div>
       {tab === "grades" ? (
@@ -413,6 +418,7 @@ export function ProgressPage() {
 
 export function PaymentsPage() {
   const me = useMe();
+  const { t } = useLanguage();
   if (!me.data)
     return (
       <>
@@ -439,7 +445,7 @@ export function PaymentsPage() {
               </span>
               <Pill map={PAY_STATUS} status={account.paymentStatus} />
             </header>
-            <div className="st-progress" aria-label={`${percent} % payé`}>
+            <div className="st-progress" aria-label={`${percent} % ${t("payé")}`}>
               <span style={{ width: `${percent}%` }} />
             </div>
             <dl className="st-facts">
@@ -467,7 +473,7 @@ export function PaymentsPage() {
                     <strong>{row.label}</strong>
                     <small>
                       {dayLabel(row.dueDate)} · {money(row.amount)}
-                      {row.paid > 0 && row.remaining > 0 ? ` · reste ${money(row.remaining)}` : ""}
+                      {row.paid > 0 && row.remaining > 0 ? ` · ${t("reste")} ${money(row.remaining)}` : ""}
                     </small>
                   </span>
                   <Pill map={PAY_STATUS} status={row.status} />
@@ -483,7 +489,7 @@ export function PaymentsPage() {
                       <strong>{money(payment.amount)}</strong>
                       <small>
                         {dayLabel(payment.date)} · Reçu {payment.receiptNumber}
-                        {payment.methods.length ? ` · ${payment.methods.map((method) => PAYMENT_METHODS[method] || method).join(" + ")}` : ""}
+                        {payment.methods.length ? ` · ${payment.methods.map((method) => t(PAYMENT_METHODS[method] || method)).join(" + ")}` : ""}
                       </small>
                     </span>
                     {payment.status === "pending" && <span className="st-pill st-pill-warn">En vérification</span>}
@@ -505,7 +511,7 @@ export function PaymentsPage() {
                         </strong>
                         <small>
                           Émise le {dayLabel(invoice.issueDate)}
-                          {invoice.dueDate ? ` · à régler avant le ${dayLabel(invoice.dueDate)}` : ""}
+                          {invoice.dueDate ? ` · ${t("à régler avant le")} ${dayLabel(invoice.dueDate)}` : ""}
                         </small>
                       </span>
                       <b>{money(invoice.total)}</b>
@@ -524,7 +530,7 @@ export function PaymentsPage() {
 
 export function ProfilePage() {
   const { user, logout, applySession } = useStudent();
-  const { canInstall, ios, standalone, install } = useInstallPrompt();
+  const { standalone } = useInstallPrompt();
   const [changing, setChanging] = useState(false);
   const [done, setDone] = useState("");
   const [centre, setCentre] = useState(null);
@@ -572,22 +578,7 @@ export function ProfilePage() {
         )}
       </section>
 
-      {!standalone && (canInstall || ios) && (
-        <section className="st-card">
-          <h3>
-            <Smartphone size={17} /> Application
-          </h3>
-          {canInstall ? (
-            <button className="st-button" onClick={install}>
-              Installer sur ce téléphone
-            </button>
-          ) : (
-            <p className="st-hint">
-              Sur iPhone : touchez <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.
-            </p>
-          )}
-        </section>
-      )}
+      {!standalone && centre && <AppDownloadPanel links={centre.mobileApp} />}
 
       {centre && (
         <section className="st-card">

@@ -8,4 +8,7 @@ export const footerDefaults = {
   links: [{label:"Présentation",url:"/centre"},{label:"Formations",url:"/formations"},{label:"Actualités",url:"/blog"},{label:"Informations",url:"/informations"},{label:"Préinscription",url:"/inscription"}],
   domains: departments.map(item=>({label:item.name,url:`/formations?pole=${item.id}`})),
 };
-export const siteDefaults = {name:centre.name,phone:centre.phone,phoneLink:centre.phoneLink,email:centre.email,whatsapp:centre.whatsapp,address:centre.address,landmark:centre.landmark,mapUrl:"",mapEmbedUrl:"",footer:footerDefaults};
+// Liens de l’application mobile (espace étudiant). iosUrl reste vide tant que
+// l’application n’est pas publiée sur l’App Store ou TestFlight.
+export const mobileAppDefaults = { androidUrl: "/downloads/AL-HAKIM-CENTER.apk", iosUrl: "" };
+export const siteDefaults = {name:centre.name,phone:centre.phone,phoneLink:centre.phoneLink,email:centre.email,whatsapp:centre.whatsapp,address:centre.address,landmark:centre.landmark,mapUrl:"",mapEmbedUrl:"",mobileApp:mobileAppDefaults,footer:footerDefaults};

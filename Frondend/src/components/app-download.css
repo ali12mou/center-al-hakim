@@ -1,0 +1,182 @@
+/* Téléchargement de l’application AL-HAKIM CENTER (site public et espace étudiant). */
+.app-download {
+  --ad-navy: #193964;
+  --ad-pink: #d71850;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #e3e7ee;
+  border-radius: 18px;
+  background: #fff;
+  color: #19304f;
+  text-align: start;
+  box-shadow: 0 1px 2px #0b1d3814, 0 6px 18px #0b1d380d;
+}
+.app-download-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.app-download-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fde7ee;
+  color: var(--ad-pink);
+}
+.app-download h2 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ad-navy);
+}
+.app-download-head p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #5b6b80;
+}
+.app-download-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.app-store-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1px solid var(--ad-navy);
+  border-radius: 14px;
+  background: var(--ad-navy);
+  color: #fff;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-store-button + .app-store-button {
+  background: #fff;
+  color: var(--ad-navy);
+}
+.app-store-button span {
+  display: grid;
+  line-height: 1.2;
+}
+.app-store-button small {
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+.app-store-button strong {
+  font-size: 0.95rem;
+}
+.app-store-button:hover {
+  filter: brightness(1.08);
+}
+.app-store-button:focus-visible,
+.app-download-trigger:focus-visible {
+  outline: 3px solid #e987a5;
+  outline-offset: 3px;
+}
+.app-download-note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #5b6b80;
+}
+.app-download-note a {
+  color: var(--ad-pink);
+  font-weight: 700;
+}
+html[data-theme="dark"] .app-download {
+  border-color: #26364f;
+  background: #152338;
+  color: #e6edf7;
+}
+html[data-theme="dark"] .app-download h2 {
+  color: #fff;
+}
+html[data-theme="dark"] :is(.app-download-head p, .app-download-note) {
+  color: #a9b8cc;
+}
+html[data-theme="dark"] .app-store-button {
+  border-color: #c4d2e8;
+}
+html[data-theme="dark"] .app-store-button + .app-store-button {
+  background: transparent;
+  color: #fff;
+}
+
+/* Bouton à côté du logo, dans l’en-tête du site. */
+.app-download-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid #d71850;
+  border-radius: 999px;
+  background: #fde7ee;
+  color: #b3123f;
+  font: inherit;
+  cursor: pointer;
+}
+.app-download-trigger span {
+  display: grid;
+  line-height: 1.15;
+  text-align: start;
+}
+.app-download-trigger small {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.app-download-trigger strong {
+  font-size: 12px;
+}
+.app-download-trigger:hover {
+  background: #d71850;
+  color: #fff;
+}
+html[data-theme="dark"] .app-download-trigger {
+  background: #3a1424;
+  color: #ffb3c8;
+}
+.header-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.app-download-dialog .app-download {
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+@media (max-width: 1280px) {
+  .app-download-trigger span small {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  /* Écrans moyens : icône seule pour laisser la place au menu. */
+  .header-brand-group .app-download-trigger {
+    padding: 8px;
+  }
+  .header-brand-group .app-download-trigger span {
+    display: none;
+  }
+}
+/* Dans la fenêtre, le titre de la fenêtre remplace celui du bloc. */
+.app-download-dialog .app-download h2 {
+  display: none;
+}
+.app-download-dialog .app-download-head {
+  align-items: center;
+}

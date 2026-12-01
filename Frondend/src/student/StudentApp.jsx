@@ -4,7 +4,10 @@ import Dialog from "../components/Dialog.jsx";
 import { BookOpen, ChartNoAxesColumn, House, LayoutDashboard, LogIn, MoreHorizontal, UserRound, Wallet } from "lucide-react";
 import { LOGO } from "../components/logoParts.js";
 import { onStudentAuthEvent, setStudentCsrf, studentApi } from "./studentApi.js";
-import { PasswordForm, PasswordInput, StudentContext, useInstallPrompt } from "./shared.jsx";
+import { PasswordForm, PasswordInput, StudentContext } from "./shared.jsx";
+import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import { AppDownloadPanel } from "../components/AppDownload.jsx";
 import { AnnouncementsPage, CoursesPage, HomePage, PaymentsPage, ProfilePage, ProgressPage } from "./pages.jsx";
 import "./student.css";
 import StudentWelcomePage from "./WelcomePage.jsx";
@@ -16,34 +19,18 @@ const SPLASH_MS = 1200;
 
 function Splash() {
   return (
-    <div className="st-splash" role="status" aria-label="Ouverture de l’espace student">
+    <div className="st-splash" role="status" aria-label="Ouverture de l’espace étudiant">
       <img src={LOGO} alt="AL-HAKIM CENTER" width="411" height="431" />
       <span className="st-splash-bar">
         <span />
       </span>
-      <span className="st-splash-label">Espace student</span>
+      <span className="st-splash-label">Espace étudiant</span>
     </div>
   );
 }
 
-function InstallHint() {
-  const { canInstall, ios, install } = useInstallPrompt();
-  if (canInstall)
-    return (
-      <button type="button" className="st-button st-button-ghost" onClick={install}>
-        Installer l’application sur ce téléphone
-      </button>
-    );
-  if (ios)
-    return (
-      <p className="st-hint">
-        Sur iPhone : touchez <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b> pour installer l’application.
-      </p>
-    );
-  return null;
-}
-
 function LoginScreen({ notice, onSignedIn }) {
+  const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -62,11 +49,14 @@ function LoginScreen({ notice, onSignedIn }) {
   }
   return (
     <main className="st-auth">
+      <div className="st-auth-tools">
+        <LanguageSwitcher />
+      </div>
       <img className="st-auth-logo" src={LOGO} alt="AL-HAKIM CENTER" width="411" height="431" />
-      <h1>Espace student</h1>
+      <h1>Espace étudiant</h1>
       <p className="st-muted">Connectez-vous avec l’identifiant et le mot de passe remis par le centre.</p>
       <form className="st-card st-form" onSubmit={submit}>
-        {notice && <p className="st-notice">{notice}</p>}
+        {notice && <p className="st-notice">{t(notice)}</p>}
         <label className="st-field">
           <span>Identifiant</span>
           <input
@@ -89,8 +79,8 @@ function LoginScreen({ notice, onSignedIn }) {
           <LogIn size={18} /> {busy ? "Connexion…" : "Se connecter"}
         </button>
       </form>
-      <InstallHint />
       <p className="st-hint">Identifiant oublié ou mot de passe perdu ? Demandez un nouvel accès à l’accueil du centre.</p>
+      <AppDownloadPanel className="st-auth-app" />
     </main>
   );
 }
@@ -98,6 +88,9 @@ function LoginScreen({ notice, onSignedIn }) {
 function FirstPasswordScreen({ user, onChanged, onLogout }) {
   return (
     <main className="st-auth">
+      <div className="st-auth-tools">
+        <LanguageSwitcher />
+      </div>
       <img className="st-auth-logo small" src={LOGO} alt="AL-HAKIM CENTER" width="411" height="431" />
       <h1>Bienvenue, {user.name.split(" ")[0]} !</h1>
       <p className="st-muted">
@@ -135,8 +128,9 @@ function Shell() {
         <img src="/icons/icon-192.png" alt="" width="36" height="36" />
         <span>
           <strong>AL-HAKIM CENTER</strong>
-          <small>Espace student</small>
+          <small>Espace étudiant</small>
         </span>
+        <LanguageSwitcher />
       </header>
       <main className="st-content">
         <Routes>
@@ -151,7 +145,7 @@ function Shell() {
         </Routes>
       </main>
       <aside className="st-sidebar" aria-label="Menus de l’espace étudiant"><div className="st-sidebar-brand"><img src="/Untitled-2.png" alt=""/><span>AL-HAKIM<br/>CENTER</span></div><strong>MON ESPACE PERSONNEL</strong>{[["/etudiant","Accueil",House],["/etudiant/dashboard","Tableau de bord",LayoutDashboard],...TABS.slice(1)].map(([to,label,Icon])=><NavLink key={to} to={to} end={to==='/etudiant'}><Icon size={20}/>{label}</NavLink>)}<NavLink to="/etudiant/annonces"><MessageIcon/>Annonces</NavLink></aside>
-      <nav className="st-tabbar" aria-label="Navigation de l’espace student">
+      <nav className="st-tabbar" aria-label="Navigation de l’espace étudiant">
         {TABS.slice(0,4).map(([to, label, Icon]) => (
           <NavLink key={to} to={to} end={to === "/etudiant"}>
             <Icon size={21} />

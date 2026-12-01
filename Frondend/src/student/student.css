@@ -805,3 +805,59 @@ html[data-theme="dark"] .st-button-ghost {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Choix de la langue (FR / EN / AR) dans l’espace étudiant. */
+.st-auth-tools {
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+}
+.st-auth-tools .language-switch {
+  padding: 3px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: var(--st-card);
+  color: var(--st-ink);
+}
+.st-auth-tools .language-switch > svg {
+  margin-inline: 6px 2px;
+}
+.st-auth-tools .language-switch button {
+  border-radius: 999px;
+  padding: 5px 10px;
+  color: var(--st-muted);
+}
+.st-auth-tools .language-switch button:hover {
+  background: var(--st-info-bg);
+  color: var(--st-info);
+}
+.st-auth-tools .language-switch button.selected {
+  background: var(--st-navy);
+  color: #fff;
+}
+.st-topbar .language-switch {
+  margin-inline-start: auto;
+}
+.st-auth-app {
+  margin-top: 6px;
+}
+/* Arabe : lecture de droite à gauche, barre latérale à droite. */
+@media (min-width: 1100px) {
+  html[dir="rtl"] .st-app {
+    padding-left: 0;
+    padding-right: 235px;
+  }
+  html[dir="rtl"] .st-sidebar {
+    left: auto;
+    right: 0;
+    border-right: 0;
+    border-left: 1px solid var(--st-line);
+  }
+}
+html[dir="rtl"] .st-sidebar-brand {
+  left: 18px;
+  right: 20px;
+}
+html[dir="rtl"] :is(.st-course-card, .st-quick-actions a, .st-home-heading a) svg[class*="chevron-right"] {
+  transform: scaleX(-1);
+}

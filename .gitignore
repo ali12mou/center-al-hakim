@@ -13,3 +13,6 @@ playwright-report/
 artifacts/
 Backend/uploads/
 Backend/private-files/
+
+# APK de l’application mobile (61 Mo) : copié depuis mobile/build, non versionné.
+Frondend/public/downloads/*.apk

@@ -5,6 +5,7 @@ import Brand from "./Brand.jsx";
 import { useLanguage } from '../context/LanguageContext.jsx';
 import LanguageSwitcher from './LanguageSwitcher.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import { AppDownloadButton } from './AppDownload.jsx';
 
 // Chaque entrée du menu est une page : l’onglet actif suit l’adresse affichée.
 export default function Header({ centre, navigation }) {
@@ -28,14 +29,17 @@ export default function Header({ centre, navigation }) {
       </div>
       <header className="header">
         <div className="container header-inner">
-          <a
-            href="/#accueil"
-            className="brand-link"
-            aria-label="AL-HAKIM CENTER, accueil"
-            onClick={() => setOpen(false)}
-          >
-            <Brand />
-          </a>
+          <div className="header-brand-group">
+            <a
+              href="/#accueil"
+              className="brand-link"
+              aria-label="AL-HAKIM CENTER, accueil"
+              onClick={() => setOpen(false)}
+            >
+              <Brand />
+            </a>
+            <AppDownloadButton links={centre.mobileApp} />
+          </div>
           <nav
             aria-label="Navigation principale"
             className={open ? "nav nav-open" : "nav"}
