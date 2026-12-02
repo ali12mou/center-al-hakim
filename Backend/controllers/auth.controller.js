@@ -104,15 +104,12 @@ export async function authStatus(req, res, next) {
   }
 }
 
-// Vérification en deux étapes : mot de passe, puis code à 6 chiffres envoyé
-// par e-mail à chaque connexion.
+// Code à 6 chiffres envoyé par e-mail : utilisé seulement pour « mot de passe
+// oublié ». La connexion se fait sans code (identifiant + mot de passe).
 const OTP_TTL = 10 * 60_000;
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_RESEND_DELAY = 60_000;
 const OTP_MAX_RESENDS = 3;
-// Uniquement pour les tests automatisés, jamais en production.
-const otpDisabled = () =>
-  process.env.ADMIN_OTP === "off" && process.env.NODE_ENV !== "production";
 const challengeField = z.string().regex(/^[a-f0-9]{64}$/);
 const otpSchema = z
   .object({ challenge: challengeField, code: z.string().regex(/^\d{6}$/) })
@@ -240,14 +237,8 @@ export async function loginAdmin(req, res, next) {
         error: "Ce compte est désactivé. Contactez l’administrateur général.",
       });
     }
-    if (otpDisabled()) return res.json(await completeLogin(user, req, res));
-    try {
-      res.json(await issueOtp(user, req));
-    } catch (error) {
-      if (error instanceof MailError)
-        return res.status(502).json({ error: error.message });
-      throw error;
-    }
+    // Connexion directe : identifiant + mot de passe, sans code par e-mail.
+    res.json(await completeLogin(user, req, res));
   } catch (error) {
     next(error);
   }
