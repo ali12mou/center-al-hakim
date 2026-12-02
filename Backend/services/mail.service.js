@@ -19,8 +19,25 @@ function getTransport() {
 // Verifies DNS, connection, TLS and authentication without sending an OTP.
 export const verifySmtp = () => getTransport().verify();
 
-export const sendMail = (message) =>
-  getTransport().sendMail({ from: process.env.SMTP_FROM?.trim(), ...message });
+// Une coupure réseau brève (DNS introuvable, connexion perdue, délai dépassé)
+// ne doit pas bloquer l’envoi d’un code : on réessaie quelques secondes plus
+// tard. Les refus d’authentification ou de destinataire ne sont pas réessayés.
+const TRANSIENT = new Set(["EDNS", "ENOTFOUND", "EAI_AGAIN", "ECONNECTION", "ECONNRESET", "ETIMEDOUT", "ESOCKET"]);
+export const isTransientMailError = (error) =>
+  TRANSIENT.has(error?.code) || /getaddrinfo|ENOTFOUND|EAI_AGAIN|ECONNRESET|ETIMEDOUT/i.test(error?.message || "");
+export const MAIL_RETRY_DELAYS = [1500, 3000];
+
+export async function sendMail(message, { delays = MAIL_RETRY_DELAYS } = {}) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await getTransport().sendMail({ from: process.env.SMTP_FROM?.trim(), ...message });
+    } catch (error) {
+      if (attempt >= delays.length || !isTransientMailError(error)) throw error;
+      console.warn(`[SMTP] Réseau indisponible (${error.code || "erreur"}), nouvel essai ${attempt + 2}/${delays.length + 1}…`);
+      await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+    }
+  }
+}
 
 const escapeHtml = (value = "") =>
   String(value).replace(
