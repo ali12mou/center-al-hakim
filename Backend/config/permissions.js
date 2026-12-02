@@ -95,6 +95,12 @@ export const MODULES = [
       ),
       section("finance.discounts", "Remises et réductions"),
       section(
+        "finance.classes",
+        "Classes",
+        crud,
+        "Créer les classes d’une formation : places, créneau, enseignants.",
+      ),
+      section(
         "finance.schedules",
         "Dossiers financiers et échéanciers",
         crud,

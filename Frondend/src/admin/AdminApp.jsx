@@ -30,6 +30,7 @@ import HrReportsPage from "./pages/rh/HrReportsPage.jsx";
 import HrSettingsPage from "./pages/rh/HrSettingsPage.jsx";
 import FinanceDashboard from "./pages/finance/FinanceDashboard.jsx";
 import { DiscountsPage } from "./pages/finance/CataloguePages.jsx";
+import ClassesPage from "./pages/finance/ClassesPage.jsx";
 import { CollectionsPage, FeesPage, StudentsPage } from "./pages/finance/StudentFinancePages.jsx";
 import RecordPaymentPage from "./pages/finance/RecordPaymentPage.jsx";
 import StudentAccountsPage from "./pages/finance/StudentAccountsPage.jsx";
@@ -188,6 +189,7 @@ function AdminShell({ auth, badges, collapsed, onToggle, onLogout, onSessionRene
             <Route path="finance/eleves" element={<StudentsPage />} />
             <Route path="finance/encaissements" element={<CollectionsPage />} />
             <Route path="finance/remises" element={<DiscountsPage />} />
+            <Route path="finance/classes" element={<ClassesPage />} />
             <Route path="finance/encaisser" element={<RecordPaymentPage />} />
             <Route path="finance/echeanciers" element={<StudentAccountsPage />} />
             <Route path="finance/impayes" element={<ReceivablesPage />} />

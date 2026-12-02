@@ -179,6 +179,10 @@ export const MODULE_MENUS = [
         ],
       },
       {
+        label: "Classes et groupes",
+        items: [item("/admin/finance/classes", "Classes", School, "finance.classes")],
+      },
+      {
         label: "Students et encaissements",
         items: [
           item("/admin/finance/eleves", "Liste des students", Users, "finance.students"),

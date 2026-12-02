@@ -325,4 +325,32 @@ test("modules RH, finances et permissions (base de test)", { skip: !available &&
     assert.equal(reports.status, 200);
     assert.equal(reports.data.staff.teachers, 1);
   });
+
+  await t.test("classes : formation, places, créneau et enseignants", async () => {
+    const teacher = await admin.call("POST", "/rh/staff", { kind: "teacher", firstName: "Amina", lastName: "Said" });
+    assert.equal(teacher.status, 201);
+    const employee = (await admin.call("GET", "/rh/staff?kind=employee")).data.items[0];
+    const body = {
+      name: "Anglais A1 – soir",
+      courseId: "anglais",
+      capacity: 18,
+      shift: "soir",
+      startTime: "17:30",
+      endTime: "21:30",
+      days: [0, 2],
+      teacherIds: [teacher.data.item._id],
+    };
+    const created = await admin.call("POST", "/finance/classes", body);
+    assert.equal(created.status, 201);
+    assert.equal(created.data.item.courseTitle, "Anglais général");
+    assert.equal((await admin.call("POST", "/finance/classes", { ...body, courseId: "inconnue" })).status, 400);
+    assert.equal((await admin.call("POST", "/finance/classes", { ...body, endTime: "17:00" })).status, 400);
+    assert.equal((await admin.call("POST", "/finance/classes", { ...body, capacity: 0 })).status, 400);
+    assert.equal((await admin.call("POST", "/finance/classes", { ...body, teacherIds: [employee._id] })).status, 400);
+    const list = await admin.call("GET", "/finance/classes?shift=soir");
+    assert.equal(list.data.items[0].teacherIds[0].fullName, "Amina Said");
+    const updated = await admin.call("PATCH", `/finance/classes/${created.data.item._id}`, { capacity: 25, status: "open" });
+    assert.equal(updated.data.item.capacity, 25);
+    assert.equal((await admin.call("GET", "/finance/classes?shift=matin")).data.total, 0);
+  });
 });

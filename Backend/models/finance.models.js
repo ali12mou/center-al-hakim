@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { PAYMENT_METHODS } from "./hr.models.js";
+import { PAYMENT_METHODS, SHIFTS } from "./hr.models.js";
 
 const options = { timestamps: true };
 const text = { type: String, trim: true };
@@ -282,6 +282,29 @@ const transferSchema = new mongoose.Schema(
   options,
 );
 
+// Classe (groupe) d’une formation : effectif maximal, créneau et enseignants.
+export const CLASS_STATUS = ["planned", "open", "closed"];
+const classSchema = new mongoose.Schema(
+  {
+    name: { ...text, required: true, maxlength: 120 },
+    courseId: { ...text, required: true },
+    capacity: { type: Number, min: 1, max: 500, required: true },
+    shift: { type: String, enum: SHIFTS, default: "matin" },
+    startTime: { ...text, match: /^\d{2}:\d{2}$/, default: undefined },
+    endTime: { ...text, match: /^\d{2}:\d{2}$/, default: undefined },
+    // 0 = dimanche … 6 = samedi.
+    days: { type: [{ type: Number, min: 0, max: 6 }], default: [] },
+    teacherIds: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Staff" }], default: [] },
+    room: { ...text, maxlength: 80, default: "" },
+    startDate: { ...day, default: undefined },
+    endDate: { ...day, default: undefined },
+    status: { type: String, enum: CLASS_STATUS, default: "planned" },
+    notes: { ...text, maxlength: 1000, default: "" },
+  },
+  options,
+);
+classSchema.index({ courseId: 1, status: 1 });
+
 export const FinanceAccount = mongoose.model(
   "FinanceAccount",
   accountSchema,
@@ -308,8 +331,10 @@ export const StaffPayment = mongoose.model(
   "fin_staff_payments",
 );
 export const Transfer = mongoose.model("Transfer", transferSchema, "fin_transfers");
+export const TrainingClass = mongoose.model("TrainingClass", classSchema, "fin_classes");
 
 export const financeModels = [
+  TrainingClass,
   FinanceAccount,
   FeeRate,
   Discount,

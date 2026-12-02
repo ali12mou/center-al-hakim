@@ -11,8 +11,9 @@ import {
   Expense,
   StaffPayment,
   Transfer,
+  TrainingClass,
 } from "../models/finance.models.js";
-import { PayAdjustment, Payslip } from "../models/hr.models.js";
+import { PayAdjustment, Payslip, Staff } from "../models/hr.models.js";
 import { Course } from "../models/index.js";
 import { nextNumber } from "../models/system.models.js";
 import { permit } from "../middleware/admin.middleware.js";
@@ -55,6 +56,7 @@ import {
   transferSchema,
   advanceSchema,
   disburseSchema,
+  classSchema,
   labels,
 } from "../validators/finance.validator.js";
 
@@ -200,6 +202,39 @@ export function createFinanceRouter() {
       const value = data.value ?? record?.value;
       if (kind === "percent" && value > 100)
         throw httpError(400, "Valeur : un pourcentage ne dépasse pas 100.");
+      return data;
+    },
+  });
+
+  // Classes : formation, nombre de places, créneau et enseignants affectés.
+  crudRoutes(router, {
+    path: "/classes",
+    model: TrainingClass,
+    schema: classSchema,
+    labels,
+    section: "finance.classes",
+    search: ["name", "courseId", "room"],
+    filters: {
+      courseId: (value) => ({ courseId: value }),
+      shift: (value) => ({ shift: value }),
+      status: (value) => ({ status: value }),
+    },
+    sort: { status: 1, name: 1 },
+    populate: [["teacherIds", "fullName reference"]],
+    serialize: async (item) => ({ ...item, courseTitle: await courseTitle(item.courseId) }),
+    async prepare(data, { record }) {
+      const merged = { ...(record?.toObject() || {}), ...data };
+      if ("courseId" in data && !(await Course.exists({ id: data.courseId })))
+        throw httpError(400, "Formation introuvable.");
+      if (merged.startTime && merged.endTime && merged.endTime <= merged.startTime)
+        throw httpError(400, "L’heure de fin doit être après l’heure de début.");
+      if (merged.startDate && merged.endDate && merged.endDate < merged.startDate)
+        throw httpError(400, "La date de fin doit être après la date de début.");
+      if (data.teacherIds?.length) {
+        data.teacherIds = [...new Set(data.teacherIds.map(String))];
+        const found = await Staff.countDocuments({ _id: { $in: data.teacherIds }, kind: "teacher" });
+        if (found !== data.teacherIds.length) throw httpError(400, "Enseignant introuvable.");
+      }
       return data;
     },
   });

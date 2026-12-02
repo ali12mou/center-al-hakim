@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { v } from "../services/crud.js";
-import { PAYMENT_METHODS } from "../models/hr.models.js";
-import { FEE_TYPES } from "../models/finance.models.js";
+import { PAYMENT_METHODS, SHIFTS } from "../models/hr.models.js";
+import { CLASS_STATUS, FEE_TYPES } from "../models/finance.models.js";
 
 // Fiche student saisie depuis Finances › Liste des students.
 export const studentSchema = z.object({
@@ -74,6 +74,21 @@ export const discountSchema = z.object({
   value: z.coerce.number().min(0).max(1_000_000_000),
   description: v.text(500),
   active: z.boolean().default(true),
+});
+export const classSchema = z.object({
+  name: v.required(120),
+  courseId: v.required(80),
+  capacity: z.coerce.number().int().min(1).max(500),
+  shift: z.enum(SHIFTS).default("matin"),
+  startTime: v.optionalTime,
+  endTime: v.optionalTime,
+  days: z.array(z.coerce.number().int().min(0).max(6)).max(7).default([]),
+  teacherIds: z.array(v.id).max(10).default([]),
+  room: v.text(80),
+  startDate: v.optionalDay,
+  endDate: v.optionalDay,
+  status: z.enum(CLASS_STATUS).default("planned"),
+  notes: v.text(1000),
 });
 const installment = z.object({
   label: v.text(80),
@@ -236,4 +251,13 @@ export const labels = {
   password: "Mot de passe",
   photoUrl: "Photo",
   enrolledOn: "Date",
+  capacity: "Nombre de places",
+  shift: "Créneau",
+  startTime: "Heure de début",
+  endTime: "Heure de fin",
+  days: "Jours de cours",
+  teacherIds: "Enseignants",
+  room: "Salle",
+  endDate: "Date de fin",
+  status: "Statut",
 };
