@@ -6,9 +6,6 @@ const mobileAppDefaults = { androidUrl: "/downloads/AL-HAKIM-CENTER.apk", iosUrl
 import "./app-download.css";
 
 // Téléchargement de l’application AL-HAKIM CENTER (espace étudiant).
-// Les liens viennent des Paramètres du site ; sans lien iOS publié, les
-// visiteurs iPhone reçoivent la marche à suivre pour installer l’espace
-// étudiant depuis Safari.
 function useAppLinks(links) {
   const [loaded, setLoaded] = useState(null);
   useEffect(() => {
@@ -27,8 +24,6 @@ function useAppLinks(links) {
 
 export function AppDownloadPanel({ links, className = "" }) {
   const { androidUrl, iosUrl } = useAppLinks(links);
-  const [iosHelp, setIosHelp] = useState(false);
-  const onStudentSpace = typeof window !== "undefined" && window.location.pathname.startsWith("/etudiant");
   return (
     <section className={`app-download ${className}`} aria-labelledby="app-download-title">
       <div className="app-download-head">
@@ -59,26 +54,15 @@ export function AppDownloadPanel({ links, className = "" }) {
             </span>
           </a>
         ) : (
-          <button type="button" className="app-store-button" aria-expanded={iosHelp} onClick={() => setIosHelp(!iosHelp)}>
+          <button type="button" className="app-store-button" disabled>
             <TabletSmartphone size={20} aria-hidden="true" />
             <span>
-              <small>Installer sur</small>
+              <small>Pas encore disponible</small>
               <strong>iPhone (iOS)</strong>
             </span>
           </button>
         )}
       </div>
-      {iosHelp && !iosUrl && (
-        <p className="app-download-note" role="status">
-          Sur iPhone, ouvrez l’espace étudiant dans Safari, touchez Partager puis « Sur l’écran d’accueil ». L’application s’installe comme une application classique.
-          {!onStudentSpace && (
-            <>
-              {" "}
-              <a href="/etudiant">Ouvrir l’espace étudiant</a>
-            </>
-          )}
-        </p>
-      )}
       {androidUrl?.endsWith(".apk") && (
         <p className="app-download-note">Sur Android, autorisez l’installation depuis cette source si votre téléphone le demande.</p>
       )}
