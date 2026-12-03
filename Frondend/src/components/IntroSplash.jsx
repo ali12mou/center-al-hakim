@@ -25,7 +25,7 @@ function LogoPart({ clip }) {
 
 // Le logo se compose à chaque chargement du site, puis en version courte à
 // chaque changement de page publique, et reste visible tant que la page charge.
-export default function IntroSplash() {
+export default function IntroSplash({ onActiveChange }) {
   const { t } = useLanguage();
   const { pathname } = useLocation();
   // L’administration et l’espace student ont leur propre écran d’ouverture.
@@ -37,6 +37,8 @@ export default function IntroSplash() {
   const lastPath = useRef(pathname);
   const active = stage !== "done";
   const timing = timings[run.mode];
+
+  useEffect(() => onActiveChange?.(active), [active, onActiveChange]);
 
   function skip() {
     setStage((current) => (current === "done" ? current : "leaving"));

@@ -98,6 +98,7 @@ export const MODULE_MENUS = [
         items: [
           item("/admin/marketing/agents", "Agents marketing", Megaphone, "centre.marketingAgents"),
           item("/admin/marketing/prospects", "Collecte des prospects", Target, "centre.prospects"),
+          item("/admin/site-popup", "Pop-up du site", Megaphone, "centre.settings"),
         ],
       },
       {

@@ -1,4 +1,4 @@
-export default function Brand({ light = false }) {
+export default function Brand({ light = false, specialties }) {
   return (
     <span className={`brand ${light ? "brand-light" : ""}`}>
       <svg
@@ -14,7 +14,7 @@ export default function Brand({ light = false }) {
         <span>
           AL-HAKIM <b>CENTER</b>
         </span>
-        <small>FORMATION · LANGUES · TECHNOLOGIE</small>
+        {specialties ?? <small>FORMATION · LANGUES · TECHNOLOGIE</small>}
       </span>
     </span>
   );

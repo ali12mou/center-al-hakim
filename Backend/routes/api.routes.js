@@ -13,6 +13,7 @@ import { submitAssessment } from "../controllers/assessment.controller.js";
 import { SiteVisit } from "../models/system.models.js";
 import { today } from "../services/dates.js";
 import { mountPublicCard } from "./portal.routes.js";
+import { getPublishedSitePopup } from "../services/site-popup.service.js";
 import { getPublicCentre } from "../services/site.service.js";
 import { siteDefaults } from "../data/siteSettings.js";
 
@@ -45,6 +46,14 @@ export function createApiRouter(dependencies) {
       registrationsAvailable: dependencies.isDatabaseReady(),
     }),
   );
+  router.get("/site-popup", async (_req, res, next) => {
+    try {
+      res.set("Cache-Control", "no-store");
+      res.json({ popup: dependencies.isDatabaseReady() ? await getPublishedSitePopup() : null });
+    } catch (error) {
+      next(error);
+    }
+  });
   router.get("/centre", async (_req,res,next)=>{try{res.json({centre:dependencies.isDatabaseReady()?await getPublicCentre():{...centre,...siteDefaults},departments});}catch(error){next(error);}});
   router.get("/content", (_req, res) => res.json(siteContent));
   router.get("/pages", async (_req, res, next) => {

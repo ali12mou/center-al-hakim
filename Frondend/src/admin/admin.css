@@ -78,16 +78,34 @@
   border-bottom: 1px solid #ffffff10;
 }
 .admin-brand {
+  flex: 1;
   min-width: 0;
 }
+.admin-brand .brand { min-width: 0; gap: 8px; }
+.admin-brand .brand-type { min-width: 0; white-space: normal; }
 .admin-brand .brand-type > span {
-  font-size: 15px;
+  font-size: clamp(13px, 4vw, 15px);
+  white-space: normal;
 }
 .admin-brand .brand-type small {
   font-size: 8.5px;
   letter-spacing: 0.4px;
 }
+.admin-brand .admin-brand-specialties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.admin-brand-specialties > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.admin-brand-specialties svg { flex: none; color: #ff9dbc; }
 .admin-brand .brand-mark {
+  flex: none;
   width: 36px;
   height: 41px;
 }
@@ -104,7 +122,7 @@
   background: #ffffff12;
   color: white;
 }
-.admin-sidebar nav {
+.admin-sidebar .sidebar-menu {
   display: grid;
   gap: 14px;
   padding-top: 14px;
@@ -120,9 +138,9 @@
   text-transform: uppercase;
   color: #7086a6;
   padding: 0 12px 4px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
-.admin-sidebar nav a {
+.admin-sidebar .sidebar-menu a {
   position: relative;
   display: flex;
   align-items: center;
@@ -132,29 +150,31 @@
   font-weight: 500;
   border-radius: 9px;
   color: #c3cfe0;
-  white-space: nowrap;
+  min-height: 44px;
+  overflow-wrap: anywhere;
   transition:
     background 0.2s,
     color 0.2s;
 }
-.admin-sidebar nav a svg {
+.admin-sidebar .sidebar-menu a svg {
+  flex: none;
   stroke-width: 1.8;
   color: #8fa3c2;
   transition: color 0.2s;
 }
-.admin-sidebar nav a:hover {
+.admin-sidebar .sidebar-menu a:hover {
   background: #ffffff0d;
   color: white;
 }
-.admin-sidebar nav a:hover svg {
+.admin-sidebar .sidebar-menu a:hover svg {
   color: white;
 }
-.admin-sidebar nav a.active {
+.admin-sidebar .sidebar-menu a.active {
   background: linear-gradient(90deg, #ffffff1f, #ffffff08);
   color: white;
   font-weight: 650;
 }
-.admin-sidebar nav a.active::before {
+.admin-sidebar .sidebar-menu a.active::before {
   content: "";
   position: absolute;
   left: -14px;
@@ -164,7 +184,7 @@
   border-radius: 0 3px 3px 0;
   background: var(--a-pink);
 }
-.admin-sidebar nav a.active svg {
+.admin-sidebar .sidebar-menu a.active svg {
   color: #ff8fb1;
 }
 .sidebar-badge {
@@ -275,7 +295,7 @@
     margin: 0 10px 8px;
     background: #ffffff14;
   }
-  .sidebar-collapsed .admin-sidebar nav a,
+  .sidebar-collapsed .admin-sidebar .sidebar-menu a,
   .sidebar-collapsed .sidebar-site {
     justify-content: center;
     padding-inline: 0;

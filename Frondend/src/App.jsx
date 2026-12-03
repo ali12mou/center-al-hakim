@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import './localization.css';
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import LandingSite from "./LandingSite.jsx";
@@ -16,6 +16,7 @@ import InscriptionPage from "./pages/InscriptionPage.jsx";
 import AdminApp from "./admin/AdminApp.jsx";
 import StudentApp from "./student/StudentApp.jsx";
 import MarketingApp from "./marketing/MarketingApp.jsx";
+import SitePopup from "./components/SitePopup.jsx";
 import IntroSplash from "./components/IntroSplash.jsx";
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -35,9 +36,10 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const [introActive, setIntroActive] = useState(true);
   return (
     <BrowserRouter>
-      <ThemeProvider><LanguageProvider><IntroSplash /><ScrollToTop /><Routes>
+      <ThemeProvider><LanguageProvider><IntroSplash onActiveChange={setIntroActive} /><ScrollToTop /><SitePopup ready={!introActive} /><Routes>
         <Route path="/" element={<LandingSite />} />
         <Route path="/formations" element={<FormationsPage />} />
         <Route path="/centre" element={<CentrePage />} />

@@ -9,6 +9,7 @@ export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"
 export const VIDEO_TYPES = ["video/mp4", "video/webm"];
 export const UPLOAD_TYPES = [...IMAGE_TYPES, ...VIDEO_TYPES];
 export const MAX_UPLOAD = 10 * 1024 * 1024;
+export const MAX_POPUP_IMAGE_UPLOAD = 40 * 1024 * 1024;
 export const MAX_VIDEO_UPLOAD = 60 * 1024 * 1024;
 
 // Le format est déduit des premiers octets, jamais du nom ni du Content-Type envoyé.
@@ -43,22 +44,24 @@ export const videoExtension = (buffer) =>
     ? videoSignatures.find(([, test]) => test(buffer))?.[0] || null
     : null;
 
-export async function uploadImage(req, res, next) {
+export async function uploadImage(req, res, next, { imagesOnly = false } = {}) {
   try {
+    const imageLimit = imagesOnly ? MAX_POPUP_IMAGE_UPLOAD : MAX_UPLOAD;
+    const imageLimitMb = imageLimit / (1024 * 1024);
     if (!Buffer.isBuffer(req.body) || !req.body.length)
       return res.status(400).json({
         error:
-          "Choisissez une image PNG, JPG, WebP ou GIF (10 Mo maximum) ou une vidéo MP4 ou WebM (60 Mo maximum).",
+          imagesOnly ? `Choisissez une image PNG, JPG, WebP ou GIF (${imageLimitMb} Mo maximum).`
+            : "Choisissez une image PNG, JPG, WebP ou GIF (10 Mo maximum) ou une vidéo MP4 ou WebM (60 Mo maximum).",
       });
     const image = imageExtension(req.body);
-    const extension = image || videoExtension(req.body);
+    const extension = image || (!imagesOnly && videoExtension(req.body));
     if (!extension)
       return res.status(415).json({
-        error:
-          "Format non accepté. Utilisez une image PNG, JPG, WebP ou GIF, ou une vidéo MP4 ou WebM.",
+        error: imagesOnly ? "Format non accepté. Utilisez une image PNG, JPG, WebP ou GIF." : "Format non accepté. Utilisez une image PNG, JPG, WebP ou GIF, ou une vidéo MP4 ou WebM.",
       });
-    if (image && req.body.length > MAX_UPLOAD)
-      return res.status(413).json({ error: "Image trop lourde : 10 Mo maximum." });
+    if (image && req.body.length > imageLimit)
+      return res.status(413).json({ error: `Image trop lourde : ${imageLimitMb} Mo maximum.` });
     await mkdir(UPLOAD_DIR, { recursive: true });
     // Nom aléatoire : aucun nom de fichier fourni par le navigateur n’atteint le disque.
     const name = `${randomUUID()}.${extension}`;

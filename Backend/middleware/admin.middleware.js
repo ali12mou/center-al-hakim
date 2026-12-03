@@ -117,6 +117,7 @@ export async function requireAdmin(req, res, next) {
     )
       return res.status(403).json({
         error: "La vérification de sécurité a échoué. Rechargez la page.",
+        csrfInvalid: true,
       });
     if (user.mustChangePassword && !PASSWORD_CHANGE_ROUTES.includes(req.path))
       return res.status(403).json({

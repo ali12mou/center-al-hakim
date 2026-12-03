@@ -1,6 +1,10 @@
 import { Link, NavLink } from "react-router-dom";
 import {
   ArrowUpRight,
+  BrainCircuit,
+  GraduationCap,
+  Languages,
+  Laptop,
   Globe,
   LogOut,
   PanelLeftClose,
@@ -8,6 +12,13 @@ import {
 } from "lucide-react";
 import Brand from "../../components/Brand.jsx";
 import { initials } from "../config/sections.js";
+
+const specialties = [
+  ["Formation", GraduationCap],
+  ["Langues", Languages],
+  ["Technologie", Laptop],
+  ["IA", BrainCircuit],
+];
 
 // Barre latérale : sélecteur d’espace (Général, Centre, RH, Finance) puis le
 // menu de l’espace affiché, limité aux pages autorisées pour ce compte.
@@ -30,7 +41,13 @@ export default function AdminSidebar({
           className="admin-brand"
           aria-label="Tableau de bord AL-HAKIM CENTER"
         >
-          <Brand light />
+          <Brand light specialties={
+            <small className="admin-brand-specialties">
+              {specialties.map(([label, Icon]) => (
+                <span key={label}><Icon size={12} aria-hidden="true" />{label}</span>
+              ))}
+            </small>
+          } />
         </Link>
         <button
           className="sidebar-collapse"
@@ -53,7 +70,7 @@ export default function AdminSidebar({
                 aria-current={module.id === active?.id ? "page" : undefined}
                 title={module.label}
               >
-                <Icon size={17} />
+                <Icon size={17} aria-hidden="true" />
                 <span className="sidebar-label">{module.short}</span>
               </Link>
             );
@@ -61,7 +78,7 @@ export default function AdminSidebar({
         </nav>
       )}
       {active && (
-        <nav aria-label={active.label}>
+        <nav className="sidebar-menu" aria-label={active.label}>
           <span className="sidebar-module-title sidebar-label">{active.label}</span>
           {active.groups.map((group) => (
             <div className="sidebar-group" key={group.label}>
@@ -75,7 +92,7 @@ export default function AdminSidebar({
                     to={path}
                     title={collapsed ? label : undefined}
                   >
-                    <Icon size={19} />
+                    <Icon size={19} aria-hidden="true" />
                     <span className="sidebar-label">{label}</span>
                     {count > 0 && (
                       <b className="sidebar-badge" aria-label={`${count} à traiter`}>

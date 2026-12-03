@@ -29,8 +29,10 @@ import {
   uploadPrivateFile,
   sendPrivateFile,
   UPLOAD_TYPES,
+  IMAGE_TYPES,
   FILE_TYPES,
   MAX_UPLOAD,
+  MAX_POPUP_IMAGE_UPLOAD,
   MAX_VIDEO_UPLOAD,
 } from "../controllers/upload.controller.js";
 import { createHrRouter } from "./hr.routes.js";
@@ -39,6 +41,7 @@ import { createSystemRouter, createLookupRouter } from "./system.routes.js";
 import { createStudentsAdminRouter } from "./students-admin.routes.js";
 import { createMarketingAdminRouter } from "./marketing-admin.routes.js";
 import { canModule, isSuperAdmin } from "../config/permissions.js";
+import { getSitePopup, updateSitePopup } from "../services/site-popup.service.js";
 import { getPublicCentre, saveSiteSettings } from "../services/site.service.js";
 
 const limiter = (windowMinutes, limit, error) =>
@@ -100,6 +103,32 @@ export function createAdminRouter(isDatabaseReady) {
   router.post("/auth/otp/resend", loginLimit, resendOtp);
   router.post("/auth/login", loginLimit, loginAdmin);
   router.use(requireAdmin);
+  router.get("/site-popup", permit("centre.settings", "view"), async (_req, res, next) => {
+    try {
+      res.json(await getSitePopup());
+    } catch (error) {
+      next(error);
+    }
+  });
+  router.patch("/site-popup", permit("centre.settings", "update"), async (req, res, next) => {
+    try {
+      const result = await updateSitePopup(req.body, req.admin);
+      res.status(result.error ? 400 : 200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  });
+  router.post(
+    "/site-popup/image",
+    limiter(60, 30),
+    permit("centre.settings", "update"),
+    express.raw({ type: IMAGE_TYPES, limit: MAX_POPUP_IMAGE_UPLOAD }),
+    (error, _req, res, next) => {
+      if (error.type !== "entity.too.large") return next(error);
+      res.status(413).json({ error: "Image trop lourde : 40 Mo maximum." });
+    },
+    (req, res, next) => uploadImage(req, res, next, { imagesOnly: true }),
+  );
   router.get('/site-settings',permit('centre.settings','view'),async(_req,res,next)=>{try{res.json({settings:await getPublicCentre()});}catch(error){next(error);}});
   router.patch('/site-settings',permit('centre.settings','update'),async(req,res,next)=>{try{const result=await saveSiteSettings(req.body,req.admin);res.status(result.error?400:200).json(result);}catch(error){next(error);}});
   router.post("/auth/logout", logoutAdmin);

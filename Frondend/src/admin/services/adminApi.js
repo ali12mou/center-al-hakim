@@ -69,7 +69,7 @@ export async function adminApi(path, options = {}) {
 }
 
 // `file` envoie une image brute (import) ; `body` envoie du JSON.
-async function send(path, { method = "GET", body, file } = {}) {
+async function send(path, { method = "GET", body, file } = {}, refreshCsrf = true) {
   const response = await fetch(`${baseUrl}/api/admin${path}`, {
     method,
     credentials: "include",
@@ -86,7 +86,7 @@ async function send(path, { method = "GET", body, file } = {}) {
     ...(file ? { body: file } : body ? { body: JSON.stringify(body) } : {}),
   }).catch((error) => {
     if (error.name === "TimeoutError")
-      throw new Error("Le serveur met trop de temps à répondre. Réessayez.");
+      throw Object.assign(new Error("Le serveur met trop de temps à répondre. Réessayez."), { unreachable: !file && method === "GET" });
     // Cause exacte visible dans la console du navigateur (F12) pour le diagnostic.
     if (file) console.warn("Import interrompu :", error);
     return null;
@@ -96,6 +96,13 @@ async function send(path, { method = "GET", body, file } = {}) {
     throw Object.assign(new Error(SERVER_DOWN), { unreachable: true });
   const data = await response.json();
   if (!response.ok) {
+    if (response.status === 403 && data.csrfInvalid && refreshCsrf) {
+      const session = await send("/auth/status", {}, false);
+      if (session.csrfToken) {
+        setAdminCsrf(session.csrfToken);
+        return send(path, { method, body, file }, false);
+      }
+    }
     const error = new Error(
       data.error || "Cette action n’a pas pu être effectuée.",
     );

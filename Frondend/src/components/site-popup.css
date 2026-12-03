@@ -1,0 +1,112 @@
+.dialog.site-popup {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+.site-popup-image {
+  display: block;
+  width: 100%;
+  max-height: min(42dvh, 310px);
+  object-fit: contain;
+  background: #102744;
+}
+.site-popup-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.site-popup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+.site-popup-admin-image {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.site-popup-table { min-width: 650px; }
+.site-popup-thumbnail {
+  display: block;
+  width: 64px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.site-popup-editor {
+  max-width: 1080px;
+  width: 100%;
+}
+.site-popup-editor fieldset {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(16px, 3vw, 28px);
+  border: 0;
+}
+.site-popup-editor-section,
+.site-popup-image-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.site-popup-editor-section + .site-popup-editor-section {
+  padding-top: 22px;
+  border-top: 1px solid var(--a-border, #dbe3ef);
+}
+.site-popup-editor-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+}
+.site-popup-editor-section .editor-hint { margin: 0; }
+.site-popup-form-grid,
+.site-popup-image-editor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.site-popup-editor input,
+.site-popup-editor textarea {
+  min-width: 0;
+  width: 100%;
+}
+.site-popup-image-preview {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 160px;
+  padding: 12px;
+  border: 1px dashed var(--a-border, #dbe3ef);
+  border-radius: 10px;
+}
+.site-popup-image-preview > span {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--a-muted, #55708d);
+}
+.site-popup-date-shortcuts,
+.site-popup-editor-footer,
+.site-popup-editor-footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.site-popup-editor-footer {
+  justify-content: space-between;
+  padding: 16px clamp(16px, 3vw, 28px);
+  border-top: 1px solid var(--a-border, #dbe3ef);
+}
+@media (max-width: 680px) {
+  .site-popup-form-grid,
+  .site-popup-image-editor { grid-template-columns: minmax(0, 1fr); }
+  .site-popup-editor-footer > div { width: 100%; }
+  .site-popup-editor-footer .button { flex: 1 1 auto; }
+}
