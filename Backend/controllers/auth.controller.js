@@ -104,8 +104,6 @@ export async function authStatus(req, res, next) {
   }
 }
 
-// Code à 6 chiffres envoyé par e-mail : utilisé seulement pour « mot de passe
-// oublié ». La connexion se fait sans code (identifiant + mot de passe).
 const OTP_TTL = 10 * 60_000;
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_RESEND_DELAY = 60_000;
@@ -120,17 +118,11 @@ const otpHash = (challenge, code) =>
   createHmac("sha256", challenge).update(code).digest("hex");
 const sameHash = (a, b) =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-function maskEmail(email = "") {
-  const [local, domain] = email.split("@");
-  if (!domain) return "";
-  const visible = local.slice(0, Math.min(2, local.length));
-  return `${visible}${"•".repeat(Math.max(3, local.length - visible.length))}@${domain}`;
-}
-const findOtp = (challenge, purpose) =>
+const findOtp = (challenge) =>
   AdminOtp.findOne({
     challengeHash: hashToken(challenge),
     expiresAt: { $gt: new Date() },
-    ...(purpose ? { purpose } : {}),
+    purpose: "login",
   });
 const expiredOtp = (res) =>
   res.status(400).json({
@@ -167,36 +159,6 @@ async function deliverOtp(user, code, req, purpose = "login") {
       "Le code de vérification n’a pas pu être envoyé par e-mail. Réessayez dans un instant.",
     );
   }
-}
-async function issueOtp(user, req, purpose = "login") {
-  const challenge = randomBytes(32).toString("hex");
-  const code = newCode();
-  // Un seul code actif par compte : une nouvelle connexion annule l’ancien.
-  await AdminOtp.deleteMany({ userId: user._id });
-  let delivery;
-  const otp = await AdminOtp.create({
-    challengeHash: hashToken(challenge),
-    userId: user._id,
-    codeHash: otpHash(challenge, code),
-    purpose,
-    expiresAt: new Date(Date.now() + OTP_TTL),
-  });
-  try {
-    delivery = await deliverOtp(user, code, req, purpose);
-  } catch (error) {
-    await AdminOtp.deleteOne({ _id: otp._id });
-    throw error;
-  }
-  await audit("otp_sent", req, { user });
-  return {
-    otpRequired: true,
-    challenge,
-    email: maskEmail(user.email),
-    expiresIn: OTP_TTL / 1000,
-    resendIn: OTP_RESEND_DELAY / 1000,
-    // Développement sans SMTP : l’écran indique où lire le code.
-    ...(delivery === "console" ? { delivery } : {}),
-  };
 }
 async function completeLogin(user, req, res) {
   user.lastLoginAt = new Date();
@@ -244,8 +206,8 @@ export async function loginAdmin(req, res, next) {
   }
 }
 // Vérifie le code saisi ; en cas d’échec la réponse est déjà envoyée (retourne null).
-async function checkCode({ challenge, code }, purpose, req, res) {
-  const otp = await findOtp(challenge, purpose);
+async function checkCode({ challenge, code }, req, res) {
+  const otp = await findOtp(challenge);
   if (!otp || otp.verified) {
     expiredOtp(res);
     return null;
@@ -287,7 +249,7 @@ export async function verifyOtp(req, res, next) {
       return res
         .status(400)
         .json({ error: "Saisissez le code à 6 chiffres reçu par e-mail." });
-    const checked = await checkCode(parsed.data, "login", req, res);
+    const checked = await checkCode(parsed.data, req, res);
     if (!checked) return;
     const { otp, user } = checked;
     await AdminOtp.deleteOne({ _id: otp._id });
@@ -336,100 +298,6 @@ export async function resendOtp(req, res, next) {
       message: "Un nouveau code vient de vous être envoyé.",
       expiresIn: OTP_TTL / 1000,
       resendIn: OTP_RESEND_DELAY / 1000,
-    });
-  } catch (error) {
-    next(error);
-  }
-}
-// Mot de passe oublié : e-mail du compte → code à 6 chiffres → nouveau mot de passe.
-const forgotSchema = z
-  .object({ email: z.string().trim().toLowerCase().email().max(254) })
-  .strict();
-const resetSchema = z
-  .object({ challenge: challengeField, newPassword: z.string().min(1).max(128) })
-  .strict();
-export async function forgotPassword(req, res, next) {
-  try {
-    const parsed = forgotSchema.safeParse(req.body);
-    if (!parsed.success)
-      return res.status(400).json({ error: "Saisissez une adresse e-mail valide." });
-    const { email } = parsed.data;
-    const user = await AdminUser.findOne({ email, active: { $ne: false } }).sort({
-      role: 1,
-      createdAt: 1,
-    });
-    if (!user) {
-      // Même réponse qu’un compte existant : les adresses enregistrées restent secrètes.
-      await timingHash();
-      return res.json({
-        otpRequired: true,
-        challenge: randomBytes(32).toString("hex"),
-        email: maskEmail(email),
-        expiresIn: OTP_TTL / 1000,
-        resendIn: OTP_RESEND_DELAY / 1000,
-      });
-    }
-    await audit("password_forgot", req, { user });
-    try {
-      res.json(await issueOtp(user, req, "reset"));
-    } catch (error) {
-      if (error instanceof MailError)
-        return res.status(502).json({ error: error.message });
-      throw error;
-    }
-  } catch (error) {
-    next(error);
-  }
-}
-export async function verifyResetCode(req, res, next) {
-  try {
-    const parsed = otpSchema.safeParse(req.body);
-    if (!parsed.success)
-      return res
-        .status(400)
-        .json({ error: "Saisissez le code à 6 chiffres reçu par e-mail." });
-    const checked = await checkCode(parsed.data, "reset", req, res);
-    if (!checked) return;
-    const { otp, user } = checked;
-    otp.verified = true;
-    otp.expiresAt = new Date(Date.now() + OTP_TTL);
-    await otp.save();
-    res.json({ verified: true, username: user.username, name: user.name });
-  } catch (error) {
-    next(error);
-  }
-}
-export async function resetPassword(req, res, next) {
-  try {
-    const parsed = resetSchema.safeParse(req.body);
-    if (!parsed.success)
-      return res.status(400).json({ error: "Saisissez votre nouveau mot de passe." });
-    const { challenge, newPassword } = parsed.data;
-    const otp = await findOtp(challenge, "reset");
-    if (!otp?.verified) return expiredOtp(res);
-    const user = await AdminUser.findById(otp.userId).select("+passwordHash");
-    if (!user || user.active === false) {
-      await AdminOtp.deleteOne({ _id: otp._id });
-      return expiredOtp(res);
-    }
-    const problem = passwordProblem(newPassword, user);
-    if (problem) return res.status(400).json({ error: problem });
-    if (await verifyPassword(newPassword, user.passwordHash))
-      return res
-        .status(400)
-        .json({ error: "Choisissez un mot de passe différent de l’actuel." });
-    user.passwordHash = await hashPassword(newPassword);
-    user.mustChangePassword = false;
-    user.passwordChangedAt = new Date();
-    await user.save();
-    await AdminOtp.deleteMany({ userId: user._id });
-    // Toutes les sessions ouvertes sont fermées et le compte est débloqué.
-    await AdminSession.deleteMany({ userId: user._id });
-    await clearLoginFailures(user.username);
-    await audit("password_reset", req, { user });
-    res.json({
-      message: "Mot de passe modifié. Connectez-vous avec votre nouveau mot de passe.",
-      username: user.username,
     });
   } catch (error) {
     next(error);

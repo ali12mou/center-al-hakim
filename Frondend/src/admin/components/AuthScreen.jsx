@@ -5,7 +5,6 @@ import {
   BarChart3,
   Eye,
   EyeOff,
-  CircleCheck,
   Info,
   LoaderCircle,
   LockKeyhole,
@@ -19,14 +18,12 @@ import {
 import { LOGO } from "../../components/logoParts.js";
 import { adminApi } from "../services/adminApi.js";
 import ThemeToggle from "../../components/ThemeToggle.jsx";
-import { ForgotEmailStep, NewPasswordStep } from "./ForgotPassword.jsx";
 import "../login.css";
 
 const CODE_LENGTH = 6;
 const highlights = [
   [BarChart3, "Tableau de bord", "Inscriptions, finances et activité en temps réel."],
   [Users, "Équipe et apprenants", "Comptes, droits d’accès et suivi pédagogique."],
-  [ShieldCheck, "Double vérification", "Mot de passe + code à 6 chiffres par e-mail."],
 ];
 
 function Countdown({ seconds, children }) {
@@ -48,9 +45,6 @@ export default function AuthScreen({
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [username, setUsername] = useState("");
-  const [account, setAccount] = useState(null);
-  const [success, setSuccess] = useState("");
-  const forgotFlow = step.startsWith("forgot");
   const blocked = Boolean(initialError);
   const detectCaps = (event) =>
     setCapsLock(Boolean(event.getModifierState?.("CapsLock")));
@@ -60,7 +54,6 @@ export default function AuthScreen({
     setBusy(true);
     setError("");
     setInfo("");
-    setSuccess("");
     const body = Object.fromEntries(new FormData(event.currentTarget));
     try {
       const result = await adminApi("/auth/login", { method: "POST", body });
@@ -74,18 +67,12 @@ export default function AuthScreen({
       setBusy(false);
     }
   }
-  function restart(message = "", target = "credentials") {
-    setStep(target);
+  function restart(message = "") {
+    setStep("credentials");
     setChallenge(null);
-    setAccount(null);
     setInfo("");
     setError(message);
   }
-  function startForgot() {
-    setSuccess("");
-    restart("", "forgot");
-  }
-
   return (
     <main className="login-page">
       <aside className="login-showcase" aria-hidden="true">
@@ -149,49 +136,13 @@ export default function AuthScreen({
             </span>
           </div>
 
-          {forgotFlow ? (
-            <ol className="login-steps login-steps-3" aria-label="Étapes de réinitialisation">
-              {[
-                ["forgot", "E-mail"],
-                ["forgot-otp", "Code"],
-                ["forgot-password", "Nouveau mot de passe"],
-              ].map(([id, label], index, all) => {
-                const current = all.findIndex(([key]) => key === step);
-                return (
-                  <li
-                    key={id}
-                    className={index === current ? "active" : index < current ? "done" : ""}
-                  >
-                    <span>{index + 1}</span>
-                    {label}
-                  </li>
-                );
-              })}
-            </ol>
-          ) : (
-            <ol className="login-steps" aria-label="Étapes de connexion">
-              <li className={step === "credentials" ? "active" : "done"}>
-                <span>1</span>Identifiants
-              </li>
-              <li className={step === "otp" ? "active" : ""}>
-                <span>2</span>Code e-mail
-              </li>
-            </ol>
-          )}
-
           {step === "credentials" ? (
             <form onSubmit={submitCredentials}>
               <h1>Bienvenue 👋</h1>
               <p className="login-lead">
                 Connectez-vous avec votre nom d’utilisateur et votre mot de passe.
               </p>
-              {success && !error && (
-                <p className="auth-notice login-success" role="status">
-                  <CircleCheck size={17} />
-                  {success}
-                </p>
-              )}
-              {notice && !error && !success && (
+              {notice && !error && (
                 <p className="auth-notice" role="status">
                   <Info size={17} />
                   {notice}
@@ -251,11 +202,6 @@ export default function AuthScreen({
                   </button>
                 </span>
               </label>
-              <div className="login-forgot-row">
-                <button type="button" className="login-forgot" onClick={startForgot}>
-                  Mot de passe oublié ?
-                </button>
-              </div>
               {capsLock && (
                 <small className="auth-caps" role="status">
                   <TriangleAlert size={15} />
@@ -282,7 +228,7 @@ export default function AuthScreen({
                 )}
               </button>
             </form>
-          ) : step === "otp" ? (
+          ) : (
             <OtpStep
               challenge={challenge}
               setChallenge={setChallenge}
@@ -294,55 +240,11 @@ export default function AuthScreen({
               onExpired={(message) => restart(message)}
               onVerified={onAuthenticated}
             />
-          ) : step === "forgot" ? (
-            <ForgotEmailStep
-              initialError={error}
-              onBack={() => restart()}
-              onSent={(result) => {
-                setError("");
-                setChallenge(toChallenge(result));
-                setStep("forgot-otp");
-              }}
-            />
-          ) : step === "forgot-otp" ? (
-            <OtpStep
-              challenge={challenge}
-              setChallenge={setChallenge}
-              error={error}
-              setError={setError}
-              info={info}
-              setInfo={setInfo}
-              verifyPath="/auth/forgot/verify"
-              title="Code de réinitialisation"
-              lead="pour vérifier que ce compte vous appartient."
-              submitLabel="Vérifier le code"
-              backLabel="Changer d’adresse"
-              onBack={() => restart("", "forgot")}
-              onExpired={(message) => restart(message, "forgot")}
-              onVerified={(result) => {
-                setAccount(result);
-                setError("");
-                setInfo("");
-                setStep("forgot-password");
-              }}
-            />
-          ) : (
-            <NewPasswordStep
-              challenge={challenge.id}
-              account={account}
-              onBack={() => restart()}
-              onExpired={(message) => restart(message, "forgot")}
-              onDone={(result) => {
-                restart();
-                setUsername(result.username);
-                setSuccess(result.message);
-              }}
-            />
           )}
 
           <p className="login-secure-note">
             <ShieldCheck size={15} />
-            Connexion chiffrée · double vérification · accès journalisé
+            Accès journalisé
           </p>
         </div>
       </section>

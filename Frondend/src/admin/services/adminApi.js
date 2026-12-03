@@ -108,8 +108,7 @@ async function send(path, { method = "GET", body, file } = {}) {
     if (
       response.status === 401 &&
       !path.startsWith("/auth/login") &&
-      !path.startsWith("/auth/otp") &&
-      !path.startsWith("/auth/forgot")
+      !path.startsWith("/auth/otp")
     )
       listeners.forEach((listener) =>
         listener({ type: "expired", message: error.message }),

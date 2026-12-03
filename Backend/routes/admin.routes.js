@@ -9,9 +9,6 @@ import {
   authStatus,
   verifyOtp,
   resendOtp,
-  forgotPassword,
-  verifyResetCode,
-  resetPassword,
   loginAdmin,
   logoutAdmin,
   changePassword,
@@ -102,15 +99,6 @@ export function createAdminRouter(isDatabaseReady) {
   router.post("/auth/otp", loginLimit, verifyOtp);
   router.post("/auth/otp/resend", loginLimit, resendOtp);
   router.post("/auth/login", loginLimit, loginAdmin);
-  // Mot de passe oublié : limité plus strictement (envoi d’e-mails).
-  const forgotLimit = limiter(
-    15,
-    5,
-    "Trop de demandes de réinitialisation. Réessayez dans 15 minutes.",
-  );
-  router.post("/auth/forgot", forgotLimit, forgotPassword);
-  router.post("/auth/forgot/verify", loginLimit, verifyResetCode);
-  router.post("/auth/forgot/reset", passwordLimit, resetPassword);
   router.use(requireAdmin);
   router.get('/site-settings',permit('centre.settings','view'),async(_req,res,next)=>{try{res.json({settings:await getPublicCentre()});}catch(error){next(error);}});
   router.patch('/site-settings',permit('centre.settings','update'),async(req,res,next)=>{try{const result=await saveSiteSettings(req.body,req.admin);res.status(result.error?400:200).json(result);}catch(error){next(error);}});
