@@ -45,7 +45,7 @@ function client(origin) {
   };
   return {
     call,
-    login: (username, password) => call("POST", "/auth/login", { username, password }),
+    login: (email, password) => call("POST", "/auth/login", { email, password }),
   };
 }
 
@@ -71,7 +71,7 @@ test("modules RH, finances et permissions (base de test)", { skip: !available &&
     await mongoose.disconnect();
   });
 
-  assert.equal((await admin.login("direction", adminPassword)).status, 200);
+  assert.equal((await admin.login(" Direction@Example.com ", adminPassword)).status, 200);
 
   await t.test("l’administrateur général crée un compte limité aux enseignants", async () => {
     const created = await admin.call("POST", "/system/users", {
@@ -88,7 +88,7 @@ test("modules RH, finances et permissions (base de test)", { skip: !available &&
       "rh.teachers:view",
     ]);
     const staff = client(origin);
-    const login = await staff.login("assistante", created.data.temporaryPassword);
+    const login = await staff.login("rh@example.com", created.data.temporaryPassword);
     assert.equal(login.data.user.mustChangePassword, true);
     assert.equal((await staff.call("GET", "/rh/staff?kind=teacher")).status, 403);
     const changed = await staff.call("POST", "/auth/password", {

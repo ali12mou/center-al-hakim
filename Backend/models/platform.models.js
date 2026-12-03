@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema(
   {
     name: { ...text, required: true },
     username: { ...text, required: true, unique: true, lowercase: true },
-    email: { ...text, required: true, lowercase: true },
+    email: { ...text, required: true, lowercase: true, index: true },
     passwordHash: { type: String, required: true, select: false },
     // admin : administrateur général (tous les droits, gestion des comptes).
     // staff : utilisateur limité aux permissions « section:action » cochées.

@@ -52,7 +52,7 @@ const wrap = (handler) => async (req, res, next) => {
 };
 const userFields = {
   name: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().max(254),
+  email: z.string().trim().toLowerCase().email().max(254),
   role: z.enum(["admin", "staff"]).default("staff"),
   permissions: z.array(z.string().max(80)).max(300).default([]),
   jobTitle: z.string().trim().max(100).default(""),
@@ -129,6 +129,8 @@ export function createSystemRouter() {
     data.username = data.username.toLowerCase();
     if (await AdminUser.exists({ username: data.username }))
       throw httpError(409, "Ce nom d’utilisateur est déjà utilisé.");
+    if (await AdminUser.exists({ email: data.email }))
+      throw httpError(409, "Cette adresse e-mail est déjà utilisée.");
     const password = temporaryPassword(data.username);
     const user = await AdminUser.create({
       ...data,
@@ -153,6 +155,8 @@ export function createSystemRouter() {
     if (demoted && !(await otherActiveAdmins(user._id)))
       throw httpError(409, "Il doit rester au moins un administrateur général actif.");
     const wasActive = user.active !== false;
+    if (data.email && data.email !== user.email && await AdminUser.exists({ email: data.email, _id: { $ne: user._id } }))
+      throw httpError(409, "Cette adresse e-mail est déjà utilisée.");
     if ("permissions" in data) data.permissions = cleanPermissions(data.permissions);
     user.set(data);
     if (user.role === "admin") user.permissions = [];

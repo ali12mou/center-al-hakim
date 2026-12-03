@@ -62,7 +62,7 @@ test("agents marketing et collecte des prospects", { skip: !available && "MongoD
     await mongoose.disconnect();
   });
   const admin = client(origin, "/api/admin");
-  assert.equal((await admin("POST", "/auth/login", { username: "direction", password: "Sable-Vent-Port-2026" })).status, 200);
+  assert.equal((await admin("POST", "/auth/login", { email: "direction@example.com", password: "Sable-Vent-Port-2026" })).status, 200);
 
   // Création d’agents : mot de passe saisi, ou provisoire généré.
   const weak = await admin("POST", "/marketing/agents", { name: "Agent 01", email: "a1@example.com", password: "court" });

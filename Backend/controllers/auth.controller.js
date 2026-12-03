@@ -173,25 +173,27 @@ export async function loginAdmin(req, res, next) {
     if (!parsed.success)
       return res
         .status(400)
-        .json({ error: "Renseignez votre identifiant et votre mot de passe." });
-    const username = parsed.data.username.toLowerCase();
-    const lockedUntil = await loginLockedUntil(username);
+        .json({ error: "Renseignez votre adresse e-mail et votre mot de passe." });
+    const { email, password } = parsed.data;
+    const matches = await AdminUser.find({ email }).limit(2).select("+passwordHash");
+    const user = matches.length === 1 ? matches[0] : null;
+    const throttleKey = user?.username ?? email;
+    const lockedUntil = await loginLockedUntil(throttleKey);
     if (lockedUntil) return lockedResponse(res, lockedUntil);
-    const user = await AdminUser.findOne({ username }).select("+passwordHash");
     const valid = await verifyPassword(
-      parsed.data.password,
+      password,
       user?.passwordHash || (await timingHash()),
     );
     if (!user || !valid) {
-      const locked = await registerLoginFailure(username);
+      const locked = await registerLoginFailure(throttleKey);
       // Un identifiant inconnu n’est pas journalisé : ce peut être un mot de passe mal placé.
       await audit(locked ? "login_locked" : "login_failure", req, { user });
       if (locked) return lockedResponse(res, locked);
       return res
         .status(401)
-        .json({ error: "Identifiant ou mot de passe incorrect." });
+        .json({ error: "Adresse e-mail ou mot de passe incorrect." });
     }
-    await clearLoginFailures(username);
+    await clearLoginFailures(throttleKey);
     // Le mot de passe est juste : on peut dire que le compte est désactivé.
     if (user.active === false) {
       await audit("login_disabled", req, { user });
@@ -199,7 +201,6 @@ export async function loginAdmin(req, res, next) {
         error: "Ce compte est désactivé. Contactez l’administrateur général.",
       });
     }
-    // Connexion directe : identifiant + mot de passe, sans code par e-mail.
     res.json(await completeLogin(user, req, res));
   } catch (error) {
     next(error);

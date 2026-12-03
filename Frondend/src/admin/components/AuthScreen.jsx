@@ -12,7 +12,7 @@ import {
   RefreshCw,
   ShieldCheck,
   TriangleAlert,
-  UserRound,
+  Mail,
   Users,
 } from "lucide-react";
 import { LOGO } from "../../components/logoParts.js";
@@ -44,7 +44,6 @@ export default function AuthScreen({
   const [busy, setBusy] = useState(false);
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
-  const [username, setUsername] = useState("");
   const blocked = Boolean(initialError);
   const detectCaps = (event) =>
     setCapsLock(Boolean(event.getModifierState?.("CapsLock")));
@@ -140,7 +139,7 @@ export default function AuthScreen({
             <form onSubmit={submitCredentials}>
               <h1>Bienvenue 👋</h1>
               <p className="login-lead">
-                Connectez-vous avec votre nom d’utilisateur et votre mot de passe.
+                Connectez-vous avec votre adresse e-mail et votre mot de passe.
               </p>
               {notice && !error && (
                 <p className="auth-notice" role="status">
@@ -160,22 +159,19 @@ export default function AuthScreen({
                 </div>
               )}
               <label className="login-field">
-                Nom d’utilisateur
+                Adresse e-mail
                 <span className="auth-input">
-                  <UserRound size={18} />
+                  <Mail size={18} />
                   <input
-                    name="username"
+                    name="email"
+                    type="email"
                     autoComplete="username"
                     autoCapitalize="none"
                     spellCheck={false}
-                    placeholder="Votre nom d’utilisateur"
-                    minLength={3}
-                    maxLength={50}
-                    pattern="[a-zA-Z0-9_.\-]+"
+                    placeholder="Votre adresse e-mail"
+                    maxLength={254}
                     required
                     autoFocus
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
                   />
                 </span>
               </label>

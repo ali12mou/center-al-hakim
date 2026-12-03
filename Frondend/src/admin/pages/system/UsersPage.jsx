@@ -13,7 +13,7 @@ import { MODULES, ROLES } from "../../../../../Backend/config/permissions.js";
 const fields = (record) => [
   { type: "heading", label: "Identité" },
   { key: "name", label: "Nom complet", required: true },
-  ...(record ? [] : [{ key: "username", label: "Nom d’utilisateur", required: true, hint: "Pour se connecter. Lettres, chiffres, point ou tiret." }]),
+  ...(record ? [] : [{ key: "username", label: "Nom d’utilisateur", required: true, hint: "Lettres, chiffres, point ou tiret." }]),
   { key: "email", label: "Adresse e-mail", type: "email", required: true },
   { key: "phone", label: "Téléphone", type: "tel" },
   { key: "jobTitle", label: "Fonction", placeholder: "Ex. : Responsable RH, Comptable, Accueil" },
@@ -216,8 +216,8 @@ export default function UsersPage() {
               <dd><a href={new URL("/admin/login", window.location.origin).href}>{new URL("/admin/login", window.location.origin).href}</a></dd>
             </div>
             <div>
-              <dt>Nom d’utilisateur</dt>
-              <dd>{secret.user.username}</dd>
+              <dt>Adresse e-mail</dt>
+              <dd>{secret.user.email}</dd>
             </div>
             <div>
               <dt>Mot de passe temporaire</dt>
@@ -231,7 +231,7 @@ export default function UsersPage() {
             <button type="button" className="button button-outline" onClick={async () => {
               setCopyError("");
               try {
-                await navigator.clipboard.writeText(`${new URL("/admin/login", window.location.origin).href}\nNom d’utilisateur : ${secret.user.username}\nMot de passe temporaire : ${secret.password}`);
+                await navigator.clipboard.writeText(`${new URL("/admin/login", window.location.origin).href}\nAdresse e-mail : ${secret.user.email}\nMot de passe temporaire : ${secret.password}`);
                 setCopied(true);
               } catch {
                 setCopyError("La copie est indisponible. Sélectionnez les identifiants affichés pour les copier.");

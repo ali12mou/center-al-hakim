@@ -60,7 +60,7 @@ test("frais, students et encaissements", { skip: !available && "MongoDB local in
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   });
-  assert.equal((await call("POST", "/auth/login", { username: "direction", password: "Sable-Vent-Port-2026" })).status, 200);
+  assert.equal((await call("POST", "/auth/login", { email: "direction@example.com", password: "Sable-Vent-Port-2026" })).status, 200);
 
   // Frais mensuel : 10 000 par mois sur 3 mois.
   const fee = await call("POST", "/finance/fees", {

@@ -50,7 +50,7 @@ function client(origin, base, cookieName) {
     get cookie() {
       return cookie;
     },
-    login: (username, password) => call("POST", "/auth/login", { username, password }),
+    login: (identifier, password) => call("POST", "/auth/login", base === "/api/admin" ? { email: identifier, password } : { username: identifier, password }),
   };
 }
 
@@ -80,7 +80,7 @@ test("espace student : accès, isolement et séparation de l’administration", 
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
   });
-  assert.equal((await admin.login("direction", adminPassword)).status, 200);
+  assert.equal((await admin.login("direction@example.com", adminPassword)).status, 200);
 
   const dossier = async (studentName, phone, courseId) =>
     (
@@ -249,7 +249,7 @@ test("espace student : accès, isolement et séparation de l’administration", 
       permissions: ["eleves.lessons:create"],
     });
     const teacher = client(origin, "/api/admin", "ah_admin");
-    await teacher.login("formateur", staff.data.temporaryPassword);
+    await teacher.login("formateur@example.com", staff.data.temporaryPassword);
     await teacher.call("POST", "/auth/password", {
       currentPassword: staff.data.temporaryPassword,
       newPassword: "Baobab-Corail-Rive-41",
